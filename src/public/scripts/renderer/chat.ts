@@ -817,6 +817,7 @@ let searchEngine: Array<string> = currentToolSettings.searchEngines;
 let imgEnabled = currentToolSettings.imageGen;
 let videoEnabled = currentToolSettings.videoGen;
 let audioEnabled = currentToolSettings.audioGen;
+let presentationEnabled = currentToolSettings.presentationGen;
 let enabledCustomToolIds: string[] = currentToolSettings.customToolIds || [];
 let cachedCustomTools: CustomToolManifest[] = [];
 let cachedCustomToolRegistryRecords: CustomToolRegistryRecord[] = [];
@@ -1597,7 +1598,7 @@ function collectUsedAssetIds(sessions: any): Set<string> {
 		for (const msg of flatHistory) {
 			if (!msg?.content) continue;
 
-			if (msg.role === "image" || msg.role === "video" || msg.role === "audio") {
+			if (msg.role === "image" || msg.role === "video" || msg.role === "audio" || msg.role === "file") {
 				if (typeof msg.content === "string" && isAssetId(msg.content)) {
 					used.add(msg.content);
 					continue;
@@ -1878,6 +1879,7 @@ async function setToolSupport() {
 		imgEnabled = currentToolSettings.imageGen;
 		videoEnabled = currentToolSettings.videoGen;
 		audioEnabled = currentToolSettings.audioGen;
+		presentationEnabled = currentToolSettings.presentationGen;
 		enabledCustomToolIds = currentToolSettings.customToolIds || [];
 		updateToolButtonActiveState();
 		return;
@@ -1892,6 +1894,7 @@ async function setToolSupport() {
 		imgEnabled = currentToolSettings.imageGen;
 		videoEnabled = currentToolSettings.videoGen;
 		audioEnabled = currentToolSettings.audioGen;
+		presentationEnabled = currentToolSettings.presentationGen;
 		enabledCustomToolIds = currentToolSettings.customToolIds || [];
 		updateToolButtonActiveState();
 	} else {
@@ -1900,6 +1903,7 @@ async function setToolSupport() {
 		imgEnabled = false;
 		videoEnabled = false;
 		audioEnabled = false;
+		presentationEnabled = false;
 		enabledCustomToolIds = [];
 		updateToolButtonActiveState();
 	}
@@ -2828,7 +2832,7 @@ function renderSessionList(): void {
 }
 
 function getEnabledToolCount(): number {
-	const builtInCount = Number(searchEnabled) + Number(imgEnabled) + Number(videoEnabled) + Number(audioEnabled);
+	const builtInCount = Number(searchEnabled) + Number(imgEnabled) + Number(videoEnabled) + Number(audioEnabled) + Number(presentationEnabled);
 	return builtInCount + enabledCustomToolIds.length;
 }
 
@@ -2885,7 +2889,7 @@ async function refreshCustomTools(): Promise<void> {
 }
 
 function setToolEnableState(
-	tool: "webSearch" | "imageGen" | "videoGen" | "audioGen",
+	tool: "webSearch" | "imageGen" | "videoGen" | "audioGen" | "presentationGen",
 	enable: boolean,
 ): boolean {
 	if (!enable) {
@@ -2921,6 +2925,7 @@ function isUuidToolId(value: string): boolean {
 
 function toolIconSvg(kind: string): string {
 	const icons: Record<string, string> = {
+		presentation: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="14" rx="2"/><path d="M12 17v4m-5 0h10M7 8h10M7 12h5"/></svg>',
 		search: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m21 21-4.3-4.3"/><circle cx="11" cy="11" r="7"/></svg>',
 		image: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m8 13 2.2-2.2a1.4 1.4 0 0 1 2 0L17 16"/><circle cx="8.5" cy="9.5" r="1.2"/></svg>',
 		video: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="m16 10 5-3v10l-5-3z"/></svg>',
@@ -2937,7 +2942,7 @@ function toolIconSvg(kind: string): string {
 }
 
 function builtInToolToggleHtml(
-	key: "webSearch" | "imageGen" | "videoGen" | "audioGen",
+	key: "webSearch" | "imageGen" | "videoGen" | "audioGen" | "presentationGen",
 	label: string,
 	icon: string,
 	enabled: boolean,
@@ -4035,6 +4040,7 @@ async function openToolsManagerModal(prefillImportId = ""): Promise<void> {
 						${builtInToolToggleHtml("imageGen", "Image Generation", "image", imgEnabled)}
 						${builtInToolToggleHtml("videoGen", "Video Generation", "video", videoEnabled)}
 						${builtInToolToggleHtml("audioGen", "Music/SFX Generation", "audio", audioEnabled)}
+						${builtInToolToggleHtml("presentationGen", "PowerPoint Generation", "presentation", presentationEnabled)}
 					</div>
 				</div>
 				<div class=\"tools-modal-section\">
@@ -4061,7 +4067,7 @@ async function openToolsManagerModal(prefillImportId = ""): Promise<void> {
 				key !== "webSearch" &&
 				key !== "imageGen" &&
 				key !== "videoGen" &&
-				key !== "audioGen"
+				key !== "audioGen" && key !== "presentationGen"
 			) {
 				return;
 			}
@@ -4330,6 +4336,7 @@ const unsubscribeToolSettings = toolSettings.onSettingsChange((settings) => {
 	imgEnabled = settings.imageGen;
 	videoEnabled = settings.videoGen;
 	audioEnabled = settings.audioGen;
+	presentationEnabled = settings.presentationGen;
 	searchEngine = settings.searchEngines;
 	enabledCustomToolIds = settings.customToolIds || [];
 	currentToolSettings = settings;
@@ -4945,6 +4952,7 @@ form.addEventListener("submit", async (e) => {
 			imageGen: supportsToolsForRequest && imgEnabled,
 			videoGen: supportsToolsForRequest && videoEnabled,
 			audioGen: supportsToolsForRequest && audioEnabled,
+			presentationGen: supportsToolsForRequest && presentationEnabled,
 			customToolIds: supportsToolsForRequest ? enabledCustomToolIds : [],
 		},
 		clientUrl,
@@ -5968,7 +5976,7 @@ async function renderChat() {
 	// Compute the set of asset IDs still in the history before clearing the DOM
 	const liveAssetIds = new Set<string>();
 	for (const msg of flatHistory) {
-		if (msg.role === "image" || msg.role === "video" || msg.role === "audio") {
+		if (msg.role === "image" || msg.role === "video" || msg.role === "audio" || msg.role === "file") {
 			const ref = resolveMediaContentRef(msg.content);
 			if (ref.assetId) liveAssetIds.add(ref.assetId);
 		}
@@ -6221,6 +6229,11 @@ async function renderChat() {
 			});
 
 			appendMessageWithControls(chatBoxEl, botContainer, msg, messageIndex);
+			continue;
+		}
+
+		if (msg.role === "file") {
+			renderPresentationAsset(msg.content, chatBoxEl, typeof msg.name === "string" ? msg.name : undefined);
 			continue;
 		}
 
@@ -6638,15 +6651,43 @@ function renderMediaAssetFromContent(
 		});
 }
 
+function renderPresentationAsset(content: unknown, chatBox: HTMLDivElement, name?: string): void {
+	const mime = "application/vnd.openxmlformats-officedocument.presentationml.presentation";
+	const ref = resolveMediaContentRef(content);
+	const bubble = document.createElement("div");
+	bubble.className = "chat-bubble tool-bubble";
+	const title = document.createElement("div");
+	title.textContent = name || ref.name || "PowerPoint presentation.pptx";
+	const button = document.createElement("button");
+	button.className = "image-download-btn";
+	button.textContent = "Download PowerPoint";
+	button.disabled = true;
+	bubble.append(title, button);
+	chatBox.appendChild(bubble);
+	if (!ref.assetId) { button.textContent = "Presentation unavailable"; return; }
+	void getAssetObjectUrl(ref.assetId, mime).then(url => {
+		button.disabled = false;
+		button.onclick = () => {
+			const link = document.createElement("a");
+			link.href = url;
+			link.download = title.textContent || "presentation.pptx";
+			link.click();
+		};
+	}).catch(() => { button.textContent = "Presentation unavailable"; });
+}
+
 function renderAsset(
-	role: "image" | "video" | "audio",
+	role: "image" | "video" | "audio" | "file",
 	content: string,
 	mimeType?: string,
+	name?: string,
 ) {
 	const chatBox = document.getElementById("chat-box");
 	if (!chatBox) return;
 
-	if (role === "image") {
+	if (role === "file") {
+		renderPresentationAsset(content, chatBox, name);
+	} else if (role === "image") {
 		renderImageAssetFromContent(content, chatBox, mimeType || "image/png");
 	} else {
 		renderMediaAssetFromContent(role, content, chatBox, mimeType);
@@ -7772,7 +7813,7 @@ window.ollama.onNewAsset((msg) => {
 	if (last?.role === msg.role && last?.content === content) return;
 
 	if (
-		["image", "video", "audio"].includes(last?.role) &&
+		["image", "video", "audio", "file"].includes(last?.role) &&
 		last.content === content
 	) {
 		return;
@@ -7785,6 +7826,7 @@ window.ollama.onNewAsset((msg) => {
 		role: msg.role,
 		content,
 		...(mimeType ? { mimeType } : {}),
+		...(msg.name ? { name: msg.name } : {}),
 	};
 	if (!root) {
 		setSessionHistoryRoot(session, ensureMessageVersioningShape(mediaEntry), targetSessionId);
@@ -7804,7 +7846,7 @@ window.ollama.onNewAsset((msg) => {
 
 	void window.ollama.save(sessions);
 	if (shouldRender) {
-		renderAsset(msg.role, content, mimeType || undefined);
+		renderAsset(msg.role, content, mimeType || undefined, msg.name);
 	}
 });
 
