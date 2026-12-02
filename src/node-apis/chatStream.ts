@@ -10,6 +10,7 @@ import type { IpcMainEvent, IpcMainInvokeEvent } from "electron";
 import OpenAI from "openai";
 import type { ChatCompletionMessageParam } from "openai/resources/chat/completions.js";
 import crypto from "crypto";
+import { generatePresentation, PPTX_MIME } from "./helper/presentation.js";
 import toolSchema from "./assets/tools.json" with { type: "json" };
 import {
     GenerateImage,
@@ -964,6 +965,7 @@ export default function registerChatStream() {
 				toolList.imageGen ||
 				toolList.audioGen ||
 				toolList.videoGen ||
+				toolList.presentationGen ||
 				customToolDefinitions.length > 0;
 			
 			if (toolsEnabled) {
@@ -985,6 +987,9 @@ export default function registerChatStream() {
 				}
 				if (toolList.audioGen) {
 					tools.push(availableTools.find(t => t.function.name === "generate_audio") as ToolDefinition);
+				}
+				if (toolList.presentationGen) {
+					tools.push(availableTools.find(t => t.function.name === "generate_presentation") as ToolDefinition);
 				}
 				if (toolList.videoGen) {
 					tools.push(availableTools.find(t => t.function.name === "generate_video") as ToolDefinition);
@@ -1289,6 +1294,23 @@ export default function registerChatStream() {
 									mimeType: "audio/mpeg",
 								});
 								toolResult = "Audio generated successfully and shown to the user.";
+							}
+						}
+
+						if (toolCall.function.name === "generate_presentation") {
+							broadcastIpcEvent("ollama:new_tool_call", { id: toolCall.id, name: toolCall.function.name, state: "pending" });
+							try {
+								if (!toolList.presentationGen) throw new Error("Presentation generation is disabled");
+								const result = await generatePresentation(args, abortController.signal, toolList.imageGen);
+								abortIfNeeded();
+								const assetID = await save_stream(new Blob([result.bytes], { type: PPTX_MIME }), { kind: "file", mimeType: PPTX_MIME, sessionId: sessionId || null, name: result.name });
+								abortIfNeeded();
+								broadcastIpcEvent("ollama:new-asset", { role: "file", content: assetID, mimeType: PPTX_MIME, name: result.name });
+								toolResult = "Created and attached " + result.name + " (" + result.count + " slides).";
+							} catch (err) {
+								abortIfNeeded();
+								toolState = "canceled";
+								toolResult = "Presentation generation failed: " + String(err);
 							}
 						}
 
