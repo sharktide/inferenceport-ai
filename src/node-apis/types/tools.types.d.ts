@@ -29,5 +29,6 @@ export interface ToolList {
 	imageGen: boolean;
 	videoGen: boolean;
 	audioGen: boolean;
+	presentationGen?: boolean;
 	customToolIds?: string[];
 }
