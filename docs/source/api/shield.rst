@@ -1,3 +1,6 @@
+.. meta::
+   :description: InferencePort AI Shield API: detect fraud, abuse, prompt injection, web attacks, risky files and data leaks.
+
 AI Shield
 =========
 
@@ -318,32 +321,3 @@ The deterministic detectors are tested against a labeled corpus (no benign sampl
 attack may be allowed). The LLM reviewer can raise a score or lower a soft one but never below the floor set by hard
 evidence such as a leaked private key. File inspection is structural triage, not an antivirus engine, and breach and
 domain-age lookups depend on third-party services.
-
-Server configuration
---------------------
-
-Operators of a Lightning deployment can set these environment variables:
-
-.. list-table::
-   :header-rows: 1
-   :widths: 38 62
-
-   * - Variable
-     - Purpose
-   * - ``CER_KEY``
-     - Comma-separated API keys for the LLM reviewer. Without it the reviewer is skipped and verdicts are deterministic only.
-   * - ``SHIELD_LLM_URL``, ``SHIELD_LLM_MODEL``, ``SHIELD_LLM_TIMEOUT``
-     - Reviewer endpoint, model (default ``lightning``) and timeout in seconds.
-   * - ``SHIELD_DISPOSABLE_DOMAINS_PATH``
-     - Extra disposable-email domain list, one domain per line (default ``/shield-intel/disposable-email-domains.txt``).
-       The built-in list is small, so point this at a maintained feed in production.
-   * - ``SHIELD_STORAGE_PATH``, ``SHIELD_ENCRYPTION_SECRET``
-     - Where Shield memory is stored and the secret used to encrypt it (only used when ``memory_update`` is enabled).
-   * - ``ABUSEIPDB_KEY``, ``IPQUALITYSCORE_KEY``, ``IPINFO_TOKEN``, ``VIRUSTOTAL_KEY``
-     - Optional IP reputation providers.
-   * - ``EMAILREP_KEY``, ``ABSTRACTAPI_EMAIL_KEY``, ``HIBP_KEY``
-     - Optional email reputation providers.
-
-Detection code lives in ``src/shield/`` in the InferencePort-Lightning repository: ``detectors/`` (deterministic checks),
-``profiles.py`` (tasks), ``pipeline.py`` (evidence fusion), ``checks.py`` (``/check``) and ``llm.py`` (the reviewer).
-Accuracy is guarded by a labeled corpus in ``tests/shield_corpus/``.

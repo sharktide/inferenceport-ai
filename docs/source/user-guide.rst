@@ -1,3 +1,6 @@
+.. meta::
+   :description: Use every part of the InferencePort AI desktop app: chat, sessions, local models, imports, Spaces, accounts, sync and hosting.
+
 User Guide
 ==========
 

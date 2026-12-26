@@ -1,35 +1,31 @@
+import os
+import sys
+
+sys.path.insert(0, os.path.abspath("_ext"))
+
 project = "InferencePort AI Docs"
 copyright = "2026, InferencePort LLC"
 author = "InferencePort LLC"
-release = "2.2.0"
 
 extensions = [
     "sphinx.ext.autosectionlabel",
-    "sphinx.ext.intersphinx",
-    "sphinx.ext.todo",
+    "ipai_agent",
 ]
 
-templates_path = ["_templates"]
 exclude_patterns = ["_build", "Thumbs.db", ".DS_Store"]
 
 autosectionlabel_prefix_document = True
-todo_include_todos = False
 
-intersphinx_mapping = {
-    "python": ("https://docs.python.org/3", None),
-    "sphinx": ("https://www.sphinx-doc.org/en/master", None),
-}
+# Read the Docs sets the canonical URL of the version being built.
+html_baseurl = os.environ.get(
+    "READTHEDOCS_CANONICAL_URL", "https://docs.inferenceport.ai/en/latest/"
+)
 
-html_theme = "shibuya"
-html_title = f"{project} documentation"
+html_theme = "inferenceport"
+html_theme_path = ["_theme"]
+html_title = "InferencePort AI Docs"
+html_short_title = "Docs"
 html_static_path = ["_static"]
-html_context = {
-    "source_type": "github",
-    "source_user": "sharktide",
-    "source_repo": "inferenceport-ai",
-    "source_version": "main",
-    "source_docs_path": "/docs/source/",
-}
-html_theme_options = {
-    "github_url": "https://github.com/sharktide/inferenceport-ai/",
-}
+html_favicon = "_static/favicon.svg"
+html_copy_source = True
+html_show_sphinx = False

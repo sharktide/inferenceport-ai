@@ -1,56 +1,182 @@
-InferencePort AI Help
-=====================
+.. meta::
+   :description: Documentation for InferencePort AI: one API for hosted models, serverless CPU inference, model deployments, managed agents, S3-compatible storage, AI Shield and the desktop app.
 
-.. image:: _static/banner.png
-   :target: _static/banner.png
+InferencePort AI documentation
+==============================
 
-Welcome to the beginner docs for InferencePort AI.
+.. container:: ip-hero
 
-InferencePort AI is a desktop app for local AI usage. You can chat with
-models, download or remove models, save sessions, browse Spaces/websites, and
-optionally sign in for account and sync features.
+   One platform for AI models and the infrastructure around them. Call hosted
+   models through ``https://api.inferenceport.ai/v1``, run your own on
+   dedicated compute, store data and screen abuse from a single workspace.
 
-Start Here (5 Minutes)
-----------------------
+   * :doc:`Start with the quickstart <get-started/quickstart>`
+   * :doc:`API reference <api/index>`
+   * :doc:`Platform overview <get-started/platform>`
 
-1. Use :doc:`download-guide` to pick the right installer for your OS.
-2. Follow :doc:`getting-started` for install and first launch.
-3. Open :doc:`user-guide` for full feature-by-feature usage.
+Build
+-----
 
-Quick Help
-----------
+.. container:: ip-cards
 
-If you need one answer quickly, start here:
+   * .. image:: _static/products/model-api.webp
+        :alt:
 
-* I want my first working chat: :doc:`getting-started`
-* I want to download or remove models: :doc:`user-guide`
-* I want to import ``.gguf`` or ``Modelfile`` models: :doc:`user-guide`
-* I want to use Hugging Face Spaces or websites: :doc:`user-guide`
-* I want optional sign-in and sync: :doc:`user-guide`
-* I want remote host or hosting/proxy setup: :doc:`user-guide`
-* I want to chat, generate media, manage organizations or host a server from a terminal: :doc:`cli/index`
-* Something is broken: :doc:`troubleshooting`
+     :doc:`Model API <api/index>`
 
-What You Can Do In The App
---------------------------
+     Text, image, video, audio, 3D, embeddings, decision and realtime models
+     behind one key.
 
-* Local chat with streaming responses
-* Model management (download, run, remove)
-* Session management (continue, rename, delete, favorites)
-* Lightning mode support
-* GGUF/Modelfile imports
-* Hugging Face Spaces and website cards
-* Optional account features (email, Google, GitHub)
-* Optional chat sync
-* Remote host and local hosting/proxy controls
-* Logs and diagnostics
+   * .. image:: _static/products/ipai-3.webp
+        :alt:
 
-Complete Documentation
-----------------------
+     :doc:`IPAI-3 <cloud/ipai-3>`
+
+     Our adaptive model family: Flash, Pro, Max and Ultra.
+
+   * .. image:: _static/products/agents.webp
+        :alt:
+
+     :doc:`Managed agents <cloud/agents>`
+
+     Your prompt, model and MCP tools, called like any other model.
+
+   * .. image:: _static/products/nav-council.webp
+        :alt:
+
+     :doc:`Council MCP <cloud/council>`
+
+     Several models answer, review each other and return one result.
+
+Run and protect
+---------------
+
+.. container:: ip-cards
+
+   * .. image:: _static/products/sparkboxes.webp
+        :alt:
+
+     :doc:`Sparkboxes <cloud/sparkboxes>`
+
+     Serverless CPU endpoints for open-weight models that hibernate when idle.
+
+   * .. image:: _static/products/deployments.webp
+        :alt:
+
+     :doc:`Model deployments <cloud/deployments>`
+
+     Turn on an open model and call it through the unified API.
+
+   * .. image:: _static/products/buckets.webp
+        :alt:
+
+     :doc:`Buckets <api/buckets>`
+
+     S3-compatible object storage for datasets, weights and outputs.
+
+   * .. image:: _static/products/shield.webp
+        :alt:
+
+     :doc:`AI Shield <api/shield>`
+
+     Risk scores for signups, prompts, requests, files and more.
+
+Manage and work
+---------------
+
+.. container:: ip-cards
+
+   * .. image:: _static/products/nav-organizations.webp
+        :alt:
+
+     :doc:`Organizations <cloud/organizations>`
+
+     Shared wallet, roles, budgets, model policy, audit logs and SSO.
+
+   * .. image:: _static/products/nav-cli.webp
+        :alt:
+
+     :doc:`ipx CLI <cli/index>`
+
+     The platform from your terminal and CI pipelines.
+
+   * .. image:: _static/products/nav-desktop.webp
+        :alt:
+
+     :doc:`Desktop app <overview>`
+
+     Run local models on Windows, macOS and Linux.
+
+   * .. image:: _static/products/lightning.webp
+        :alt:
+
+     :doc:`Generation API <api/gen-api>`
+
+     Chat and media generation against your subscription's quota.
+
+Common tasks
+------------
+
+.. container:: ip-links
+
+   * :doc:`Make your first request <get-started/quickstart>`
+   * :doc:`Create and restrict API keys <get-started/authentication>`
+   * :doc:`Understand credits and limits <get-started/billing>`
+   * :doc:`Pick a model <api/models>`
+   * :doc:`Use the OpenAI or Anthropic SDK <api/text-protocols>`
+   * :doc:`Run a batch job <api/batches>`
+   * :doc:`Generate video <api/video-async-api>`
+   * :doc:`Build a voice app <api/realtime-api>`
 
 .. toctree::
-   :maxdepth: 2
-   :caption: End-User Docs
+   :hidden:
+   :caption: Get started
+
+   get-started/platform
+   get-started/quickstart
+   get-started/authentication
+   get-started/billing
+   get-started/errors
+
+.. toctree::
+   :hidden:
+   :caption: Model API
+
+   api/index
+
+.. toctree::
+   :hidden:
+   :caption: Models and agents
+
+   IPAI-3 <cloud/ipai-3>
+   cloud/agents
+   cloud/council
+
+.. toctree::
+   :hidden:
+   :caption: Compute and storage
+
+   Sparkboxes <cloud/sparkboxes>
+   cloud/deployments
+   Buckets <api/buckets>
+
+.. toctree::
+   :hidden:
+   :caption: Security and workspace
+
+   AI Shield <api/shield>
+   cloud/organizations
+   Rewards <api/rewards-system>
+
+.. toctree::
+   :hidden:
+   :caption: Command line (ipx)
+
+   ipx CLI <cli/index>
+
+.. toctree::
+   :hidden:
+   :caption: Desktop app
 
    overview
    getting-started
@@ -58,34 +184,5 @@ Complete Documentation
    user-guide
    troubleshooting
    integrations
-
-.. toctree::
-   :maxdepth: 2
-   :caption: Command Line (ipx)
-
-   cli/index
-
-.. toctree::
-   :maxdepth: 2
-   :caption: API Docs
-
-   api/index
-
-.. toctree::
-   :maxdepth: 2
-   :caption: Developer Docs
-
    developer/index
-
-.. toctree::
-   :maxdepth: 2
-   :caption: Contributing Docs
-
    contributing/index
-
-Indices and tables
-==================
-
-* :ref:`genindex`
-* :ref:`search`
-

@@ -1,9 +1,13 @@
-Pay-2-Go (P2G) API
+.. meta::
+   :description: InferencePort Pay-to-Go API: credit-billed chat, images, video, audio and 3D with account, ledger and API key endpoints.
+
+Pay-to-Go (P2G) API
 ===================
 
-The Pay-2-Go API is the credit-billed API for enterprise and production
-integrations. Each request is metered against your wallet balance rather than
-plan quotas.
+The Pay-to-Go API is the credit-billed, OpenAI-compatible API for applications
+and production integrations. Each request is metered against your wallet
+balance rather than plan quotas. See :doc:`../get-started/quickstart` for a
+first request.
 
 Base URL
 --------
@@ -15,7 +19,7 @@ Base URL
 Authentication
 --------------
 
-The P2G router resolves either a Supabase JWT or a dashboard-generated API key.
+The P2G router resolves either a signed-in session token or an API key.
 All requests require an ``Authorization: Bearer`` header.
 
 .. code-block:: bash
@@ -23,47 +27,8 @@ All requests require an ``Authorization: Bearer`` header.
    curl https://api.inferenceport.ai/v1/me \
      -H "Authorization: Bearer YOUR_TOKEN"
 
-Account and config
-------------------
-
-``GET /v1/config``
-~~~~~~~~~~~~~~~~~~
-
-Returns the public dashboard configuration used by the web console.
-
-.. code-block:: json
-
-   {
-     "dashboard": {
-       "appName": "InferencePort AI",
-       "homeUrl": "https://inference.js.org",
-       "apiBaseUrl": "https://api.inferenceport.ai",
-       "supportEmail": "inferenceportai@gmail.com"
-     },
-     "supabase": {
-       "url": "https://...",
-       "publishableKey": "...",
-       "resetRedirectUrl": "https://inference.js.org/reset.html"
-     },
-     "billing": {
-       "currency": "USD",
-       "packs": []
-     },
-     "pricing": {
-       "textCreditPerMillionTokens": 0.75,
-       "imageCreditPerImage": 0.02,
-       "videoCreditPerSecond": 0.01,
-       "audioCreditPerSecond": 0.01,
-       "audioDefaultSeconds": 10
-     },
-     "models": [],
-     "notices": [],
-     "limits": {
-       "requestsPerMinutePerIdentity": 120,
-       "minimumTextCreditsBalance": 10
-     },
-     "generated_at": "2026-06-13T12:00:00Z"
-   }
+Account
+-------
 
 ``GET /v1/me``
 ~~~~~~~~~~~~~~
@@ -133,7 +98,7 @@ Model listing
 ``GET /v1/models``
 ~~~~~~~~~~~~~~~~~~
 
-Returns the same model list as ``/gen/models`` in OpenAI-compatible format.
+Returns the model catalog in OpenAI-compatible format. See :doc:`models`.
 
 .. code-block:: text
 
@@ -144,6 +109,10 @@ Returns the same model list as ``/gen/models`` in OpenAI-compatible format.
 
 API key management
 ------------------
+
+Creating or changing keys needs a signed-in session. Listing and revoking also
+work with an API key that has the ``management`` scope, as does reading the
+credit ledger. See :doc:`../get-started/authentication`.
 
 ``GET /v1/lightning-api-keys``
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -313,15 +282,22 @@ Response:
      }
    }
 
-Synchronous Video generation
-----------------
+Image editing
+-------------
+
+``POST /v1/images/edits`` edits an existing image. It accepts an OpenAI-style
+multipart form (``prompt``, ``model``, ``image`` or ``image[]``, ``n`` up to 4)
+or a JSON body with ``prompt``, ``model`` and ``images``.
+
+Synchronous video generation
+----------------------------
 
 ``POST /v1/videos/generations``
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 .. warning::
   The synchronous video generation endpoint is **deprecated**. Use the async endpoint
-  for better preformance and relaibility, as synchrnous requests will automatically cutoff
+  for better performance and reliability, as synchronous requests will automatically cutoff
   generations running longer than 100 seconds. See the :doc:`video-async-api` section for more details.
 
 Credit-metered video generation. Charges per second of video from your wallet.
@@ -402,6 +378,12 @@ Response is raw ``audio/mpeg`` bytes with credit charge headers:
    * - ``X-Payg-Unit-Label``
      - Always ``seconds``
 
+Other audio endpoints
+~~~~~~~~~~~~~~~~~~~~~
+
+Speech, transcription, voice conversion, stem separation and dubbing are in the
+:doc:`audio`.
+
 Embeddings
 ----------
 
@@ -470,7 +452,8 @@ Query parameters:
 
 Request body fields:
 
-* ``model`` — required string. ``"asset-harvester"``, ``"tripoSR"``, ``sf3d`` or ``trellis2``.
+* ``model`` — required string, such as ``tripoSR``, ``sf3d``, ``trellis2`` or
+  ``asset-harvester``. ``GET /v1/3d/models`` lists every 3D model.
 * ``image_urls`` — required array. At least one URL or base64 data URI.
   The first element is used as the input image.
 * ``prompt`` — required string **when** ``model`` is ``"asset-harvester"``.
@@ -505,8 +488,8 @@ Sync response (HTTP 200, ``?sync=true`` only):
      }
    }
 
-Pricing
-^^^^^^^
+3D pricing
+^^^^^^^^^^
 
 .. list-table::
    :widths: 25 35 20 20
@@ -670,28 +653,18 @@ Output fields in ``data[]``:
    to change. Contact support if you're interested in using or providing
    feedback on this feature.
 
-Stripe
-------
-
-``GET /v1/stripe/reconcile/{session_id}``
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
-Looks up a Stripe checkout session and returns reconciliation details,
-including payment method info and receipt URL. Used by the console confirm
-page.
-
 Pricing
 -------
 
 P2G pricing is credit-based. The rates vary by model, resolution, length, and generation type.
 
-The console at ``https://console.inferenceport.ai`` always shows the live dashboard values.
+Current rates are in ``GET /v1/models`` and the `model marketplace <https://inferenceport.ai/marketplace.html>`__.
 
 Embeddings are billed per million input tokens, realtime conversations per million text/audio/image tokens, and realtime
 transcription per second of streamed audio; each model's rates are in ``GET /v1/embeddings/models`` and
 ``GET /v1/realtime/models`` (and in the ``/v1/models`` catalog).
 
-A minimum balance of 0.30 credits is required before text generation is allowed.
+A minimum balance, currently $0.50, is required before text generation is allowed.
 
 Rate limits
 -----------
@@ -709,7 +682,7 @@ In addition to the common status codes, the P2G API returns:
 * ``402`` — Insufficient credits. The wallet balance is below the minimum
   required for the operation. Check ``/v1/me`` for your current balance and
   purchase more credits from the console.
-* ``402`` (text) — At least the minimum balance (typically 10 credits) is
+* ``402`` (text) — At least the minimum balance, currently $0.50, is
   required for text generation.
 * ``402`` (realtime) — A realtime session needs at least 0.25 credits to start; an open session closes with WebSocket code
   ``4402`` when the balance is used up (:doc:`realtime-api`).
@@ -719,7 +692,6 @@ In addition to the common status codes, the P2G API returns:
 Decision models
 ---------------
 
-``POST /v1/systemone`` evaluates typed questions with configurable decision
-providers, including Microsoft Decision 1 on Foundry East US. Discover models at
-``GET /v1/decision/models`` or in the unified model list. See :doc:`decision-api`
-for request examples, provider setup, pricing, console and CLI support.
+``POST /v1/systemone`` answers typed questions with probabilities. Discover
+models at ``GET /v1/decision/models`` and see :doc:`decision-api` for request
+examples and limits.

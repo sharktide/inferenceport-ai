@@ -1,3 +1,6 @@
+.. meta::
+   :description: Generate video with InferencePort asynchronous video jobs: create, poll and download.
+
 Async Video Generation API (OpenAI-Compatible)
 ===============================================
 
@@ -188,7 +191,7 @@ Endpoint: Poll video status
 ---------------------------
 
 ``GET /gen/videos/{video_id}`` / ``GET /v1/videos/{video_id}``
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 Retrieves the current status of a video generation job.
 
@@ -276,7 +279,7 @@ Endpoint: Get video content
 ---------------------------
 
 ``GET /gen/videos/{video_id}/content`` / ``GET /v1/videos/{video_id}/content``
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 Retrieves the generated video file. Instead of returning the video inline, this
 endpoint returns an **HTTP 303 See Other** redirect to the signed storage URL
