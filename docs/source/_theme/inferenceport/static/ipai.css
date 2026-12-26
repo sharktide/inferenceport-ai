@@ -247,101 +247,45 @@ span.highlighted { background: var(--accent-dim); color: var(--ink); }
   .ip-pager { flex-direction: column; }
 }
 /* ── Desktop layout ──
-   Separate surfaces for header, sidebar, page and footer, and a colour for each
-   part of the site. Phones keep the single flat surface above. */
+   As on the website: neutral surfaces and hairlines separate the areas, and
+   signal yellow is the only accent. Phones keep one flat surface. */
 @media (min-width: 901px) {
-  :root {
-    --canvas: #efece0;
-    --panel: #ffffff;
-    --rail: #e7e3d3;
-    --bar: #ffffff;
-    --line: #cdc8b6;
-    --c-start: #c99f00;
-    --c-api: #3f6ae8;
-    --c-models: #8250e6;
-    --c-compute: #0891ab;
-    --c-security: #0c9268;
-    --c-cli: #d4641c;
-    --c-app: #c23f7a;
-  }
-  :root[data-theme="dark"] {
-    --canvas: #0d0d0b;
-    --panel: #1a1a16;
-    --rail: #201f1a;
-    --bar: #25241e;
-    --line: #47463d;
-    --border-light: #3a3931;
-    --surface: #25241f;
-    --bg-alt: #2c2b24;
-    --c-start: #fcd704;
-    --c-api: #7d9dff;
-    --c-models: #b794ff;
-    --c-compute: #3cc8e0;
-    --c-security: #3ccf9b;
-    --c-cli: #ff9a55;
-    --c-app: #f27fb0;
-  }
-  body { --section: var(--c-start); background: var(--canvas); }
-  body[data-section="api"] { --section: var(--c-api); }
-  body[data-section="models"] { --section: var(--c-models); }
-  body[data-section="compute"] { --section: var(--c-compute); }
-  body[data-section="security"] { --section: var(--c-security); }
-  body[data-section="cli"] { --section: var(--c-cli); }
-  body[data-section="app"] { --section: var(--c-app); }
-
-  .ip-header, :root[data-theme="dark"] .ip-header { background: var(--bar); border-bottom: 3px solid var(--gold); }
+  .ip-header { background: var(--bg-alt); }
   .ip-header-bar { max-width: none; }
   .ip-brand { min-width: 256px; }
   .ip-nav { margin-left: 0; }
 
   /* Sidebar: a tinted rail from the window edge, one ruled group per part. */
-  .ip-shell { max-width: none; grid-template-columns: 280px minmax(0, 1fr); align-items: stretch; }
-  .ip-sidebar { align-self: start; background: var(--rail); border-right: 1px solid var(--line); height: calc(100vh - var(--header) - 2px); top: calc(var(--header) + 2px); padding: 18px 16px 48px; }
-  .ip-shell { background: linear-gradient(to right, var(--rail) 279px, var(--line) 279px, var(--line) 280px, transparent 280px); }
-  .ip-sidebar .caption { --dot: var(--c-start); display: flex; align-items: center; gap: 9px; margin: 16px 0 6px; padding: 16px 6px 0; border-top: 1px solid var(--line); color: var(--ink); }
-  .ip-sidebar .caption:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
-  .ip-sidebar .caption::before { content: ""; width: 9px; height: 9px; border-radius: 2px; background: var(--dot); flex: none; }
-  .ip-sidebar .caption:nth-of-type(2) { --dot: var(--c-api); }
-  .ip-sidebar .caption:nth-of-type(3) { --dot: var(--c-models); }
-  .ip-sidebar .caption:nth-of-type(4) { --dot: var(--c-compute); }
-  .ip-sidebar .caption:nth-of-type(5) { --dot: var(--c-security); }
-  .ip-sidebar .caption:nth-of-type(6) { --dot: var(--c-cli); }
-  .ip-sidebar .caption:nth-of-type(7) { --dot: var(--c-app); }
-  .ip-sidebar a:hover { background: var(--panel); }
-  .ip-sidebar a.current { background: var(--panel); box-shadow: inset 3px 0 0 var(--section), 0 0 0 1px var(--line); }
-  .ip-sidebar .ip-sidebar-extra { border-top-color: var(--line); }
+  .ip-shell { max-width: none; grid-template-columns: 280px minmax(0, 1fr); align-items: stretch; background: linear-gradient(to right, var(--bg-alt) 279px, var(--border) 279px, var(--border) 280px, transparent 280px); }
+  .ip-sidebar { align-self: start; border-right: 1px solid var(--border); padding: 18px 16px 48px; }
+  .ip-sidebar .caption { margin: 16px 0 6px; padding: 16px 10px 0; border-top: 1px solid var(--border); }
+  .ip-sidebar .caption:first-child { padding-top: 0; border-top: 0; }
+  .ip-sidebar a:hover, .ip-sidebar a.current { background: var(--surface); }
+  .ip-sidebar .ip-sidebar-extra { border-top-color: var(--border); }
 
-  /* Page: the article and "On this page" are cards on a darker canvas. */
-  .ip-main { max-width: 1180px; width: 100%; margin: 0 auto; gap: 24px; padding: 28px 32px 72px; }
-  .ip-doc .ip-article { max-width: none; background: var(--panel); border: 1px solid var(--line); border-top: 4px solid var(--section); border-radius: 8px; padding: 26px 44px 40px; }
-  .ip-breadcrumbs, .ip-breadcrumbs a { color: var(--section); font-weight: 600; }
-  .ip-toc { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 16px; top: calc(var(--header) + 28px); }
-  .ip-toc > p { color: var(--ink); border-bottom: 2px solid var(--section); padding-bottom: 8px; }
+  /* Pages */
+  .ip-main { max-width: 1180px; width: 100%; margin: 0 auto; }
+  .ip-page-meta { padding-bottom: 14px; margin-bottom: 26px; border-bottom: 1px solid var(--border-light); }
+  div.body h2 { border-top-color: var(--border); }
+  .body table.docutils { border: 1px solid var(--border); border-radius: var(--radius); }
 
-  div.body h2 { border-top: 1px solid var(--line); }
-  div.body h2::before { content: ""; display: block; width: 34px; height: 4px; margin: -26px 0 22px; background: var(--section); }
-  div.body h3 { border-left: 3px solid var(--section); padding-left: 10px; }
-  .body table.docutils { border: 1px solid var(--line); border-radius: 6px; }
-  .body table.docutils th { border-bottom: 2px solid var(--section); }
-  .body table.docutils td { border-bottom-color: var(--line); }
-  .body div.highlight { border-left: 3px solid var(--section); }
-  .ip-pager a { border-color: var(--line); }
-
-  /* Home: a band and a colour for each group of products. */
-  .ip-home .ip-main { max-width: 1180px; padding: 28px 32px 72px; }
+  /* Home: full-width bands that alternate between the two page tones. */
+  .ip-home .ip-main { max-width: none; padding: 0; }
   .ip-home .ip-article { max-width: none; }
-  .ip-home .body section section { --group: var(--c-api); background: var(--panel); border: 1px solid var(--line); border-top: 4px solid var(--group); border-radius: 8px; padding: 22px 24px 12px; margin-bottom: 24px; }
-  .ip-home .body #run-and-protect { --group: var(--c-compute); }
-  .ip-home .body #manage-and-work { --group: var(--c-models); }
-  .ip-home .body #common-tasks { --group: var(--c-start); }
-  .ip-home .body section section h2 { margin: 0 0 16px; border: 0; padding: 0 0 12px; border-bottom: 1px solid var(--line); }
-  .ip-home .body section section h2::before { display: inline-block; width: 12px; height: 12px; margin: 0 12px 0 0; border-radius: 3px; background: var(--group); }
-  .ip-home .body .ip-cards li { background: color-mix(in srgb, var(--group) 7%, var(--panel)); border-color: color-mix(in srgb, var(--group) 38%, var(--line)); }
-  .ip-home .body .ip-cards li:hover { border-color: var(--group); }
-  .ip-home .body .ip-links li { border-top: 0; border-bottom: 1px solid var(--line); }
-  :root[data-theme="dark"] .ip-home .body > section > h1, :root[data-theme="dark"] .body .ip-hero { background: #2a2714; }
+  .ip-home .body > section > h1,
+  .ip-home .body .ip-hero,
+  .ip-home .body > section > section { padding-inline: max(32px, calc((100% - 1060px) / 2)); }
+  .ip-home .body > section > h1 { background: var(--bg-alt); color: var(--ink); padding-top: 56px; border-radius: 0; }
+  .ip-home .body .ip-hero { background: var(--bg-alt); color: var(--body); border: 0; border-radius: 0; margin: 0; padding-bottom: 48px; }
+  .ip-home .body .ip-hero code.literal { background: var(--surface); border-color: var(--border); color: var(--ink); }
+  .ip-home .body .ip-hero li a.reference { border-color: var(--border); color: var(--ink); }
+  .ip-home .body .ip-hero li a.reference:hover { border-color: var(--ink); }
+  .ip-home .body .ip-hero li:first-child a.reference { background: var(--gold); border-color: #1c1b18; color: #1c1b18; }
+  .ip-home .body > section > section { border-top: 1px solid var(--border); padding-top: 40px; padding-bottom: 28px; }
+  .ip-home .body > section > section:nth-of-type(even) { background: var(--bg-alt); }
+  .ip-home .body > section > section > h2 { margin-top: 0; }
 
-  .ip-footer { border-top: 3px solid var(--gold); }
+  .ip-footer { border-top: 1px solid var(--border); }
 }
 @media (min-width: 901px) and (max-width: 1240px) {
   .ip-main { grid-template-columns: minmax(0, 1fr); }
