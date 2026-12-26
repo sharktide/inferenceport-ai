@@ -26,7 +26,17 @@
     <script src="{{ pathto('_static/ipai.js', 1) }}" defer></script>
 {%- endblock %}
 
-{%- block body_tag %}<body class="{% if pagename == root_doc %}ip-home{% else %}ip-doc{% endif %}">{% endblock %}
+{#- Each part of the site has its own accent colour; see "Desktop layout" in ipai.css. #}
+{%- if pagename.startswith('get-started/') %}{% set ip_section = 'start' %}
+{%- elif pagename in ['cloud/ipai-3', 'cloud/agents', 'cloud/council'] %}{% set ip_section = 'models' %}
+{%- elif pagename in ['cloud/sparkboxes', 'cloud/deployments', 'api/buckets'] %}{% set ip_section = 'compute' %}
+{%- elif pagename in ['api/shield', 'cloud/organizations', 'api/rewards-system'] %}{% set ip_section = 'security' %}
+{%- elif pagename.startswith('api/') %}{% set ip_section = 'api' %}
+{%- elif pagename.startswith('cli/') %}{% set ip_section = 'cli' %}
+{%- elif pagename in [root_doc, 'search', 'genindex'] %}{% set ip_section = 'start' %}
+{%- else %}{% set ip_section = 'app' %}{% endif %}
+
+{%- block body_tag %}<body class="{% if pagename == root_doc %}ip-home{% else %}ip-doc{% endif %}" data-section="{{ ip_section }}">{% endblock %}
 
 {%- block header %}
 <a class="ip-skip" href="#content">Skip to content</a>
