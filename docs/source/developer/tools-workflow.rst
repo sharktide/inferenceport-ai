@@ -40,15 +40,19 @@ Create a custom tool
 
 1. Open ``Tools`` -> ``Create``.
 2. Fill in core fields:
+
    * ``Tool Name``
    * ``Language``
    * ``Functionality``
    * ``Code File``
+
 3. Configure optional metadata:
+
    * ``Function Name``, ``Description``, ``Version``, ``Website``,
      ``Release Notes``
    * Input Parameters JSON Schema
    * Private User Inputs JSON
+
 4. Choose visibility:
    * ``Private`` for local-only use
    * ``Unlisted`` or ``Public`` for registry publishing

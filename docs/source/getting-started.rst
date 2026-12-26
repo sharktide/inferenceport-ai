@@ -1,8 +1,11 @@
+.. meta::
+   :description: Install the InferencePort AI desktop app, download a local model and send your first chat.
+
 Getting Started
 ===============
 
 This guide is for first-time users installing InferencePort AI from
-``https://inference.js.org``.
+``https://inferenceport.ai/install.html``.
 
 Before You Install
 ------------------
@@ -14,7 +17,7 @@ Before You Install
 Install InferencePort AI
 ------------------------
 
-1. Open ``https://inference.js.org/install.html``.
+1. Open ``https://inferenceport.ai/install.html``.
 2. Download the installer/package that matches your OS.
 3. Run the installer (or open the package) and complete setup.
 4. Open InferencePort AI from Start Menu/Applications.

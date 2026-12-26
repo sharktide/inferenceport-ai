@@ -1,11 +1,11 @@
+.. meta::
+   :description: InferencePort Buckets: S3-compatible object storage with scoped SigV4 credentials for datasets, weights and outputs.
+
 InferencePort Buckets
 =====================
 
 Buckets provides private and public object storage for model weights, datasets, checkpoints
 and generated artifacts using your existing account or organization workspace.
-A server without storage configuration reports ``not_available`` and rejects
-storage operations with ``503``.
-
 Endpoints and ownership
 -----------------------
 
@@ -119,7 +119,6 @@ The bucket's ``visibility=private`` setting overrides anonymous Allow grants
 from S3 bucket policies, including policy-granted listing. A public bucket can
 allow anonymous known-object downloads, but anonymous listing additionally
 requires an explicit policy Allow; policy Deny rules can restrict both.
-This private-access guarantee requires server security fix #183 to be deployed.
 
 Public download operations and transfer are billed to the bucket's personal or
 organization wallet. Organization-wide spending limits and available credits
@@ -129,7 +128,7 @@ fail when pricing or credits are unavailable. Public access has IP and bucket
 request limits.
 
 PATCH ``{"visibility":"private"}`` blocks new anonymous requests, including
-those otherwise allowed by a bucket policy, once server #183 is deployed. Responses use
+those otherwise allowed by a bucket policy. Responses use
 ``Cache-Control: no-store``; already downloaded files and transfers already
 accepted cannot be recalled. Pausing uploads does not disable public downloads.
 Deleted buckets and unavailable owners cannot serve public objects. Object
@@ -326,5 +325,3 @@ Prefix-scoped credentials can list their allowed prefixes, but cannot list the
 bucket root. For clients that require whole-bucket browsing, issue a credential
 with the object-prefix field blank. Turn off read-only access when uploads are
 required. Rotation preserves the old credential's scope.
-
-See the `API setup and operations guide <https://github.com/sharktide/InferencePort-Lightning/blob/main/docs/buckets/README.md>`_.

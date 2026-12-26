@@ -1,3 +1,6 @@
+.. meta::
+   :description: Integrations in the InferencePort AI desktop app: Ollama, Hugging Face, websites, accounts, sync and remote hosts.
+
 Integrations
 ============
 
