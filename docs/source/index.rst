@@ -126,6 +126,7 @@ Common tasks
    * :doc:`Use the OpenAI or Anthropic SDK <api/text-protocols>`
    * :doc:`Run a batch job <api/batches>`
    * :doc:`Generate video <api/video-async-api>`
+   * :doc:`Receive media webhooks <api/media-webhooks>`
    * :doc:`Build a voice app <api/realtime-api>`
 
 .. toctree::

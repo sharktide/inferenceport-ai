@@ -86,3 +86,6 @@ Audio jobs
 Longer work, such as dubbing, returns a job. Poll
 ``GET /v1/audio/jobs/{job_id}``: it answers ``202`` while the job runs and
 ``200`` when it has completed or failed.
+
+
+For signed callbacks on supported P2G audio requests, see :doc:`media-webhooks`.
