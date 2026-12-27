@@ -79,6 +79,7 @@ Shared behavior
 * :doc:`Authentication <../get-started/authentication>`
 * :doc:`Billing and rate limits <../get-started/billing>`
 * :doc:`Errors and retries <../get-started/errors>`
+* :doc:`Signed media webhooks <media-webhooks>`
 
 .. toctree::
    :hidden:
@@ -88,6 +89,7 @@ Shared behavior
    Responses and Messages <text-protocols>
    Audio <audio>
    Video <video-async-api>
+   Media webhooks <media-webhooks>
    Embeddings <embeddings-api>
    Decisions <decision-api>
    Realtime <realtime-api>
