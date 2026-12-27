@@ -17,6 +17,9 @@ These endpoints are available on both the **Generation API** (``/gen/videos``)
 and the **P2G API** (``/v1/videos``). The P2G variant charges credits from your
 wallet; the Generation variant consumes from your plan's daily quotas.
 
+For signed callbacks on JSON P2G video job requests, see
+:doc:`media-webhooks`.
+
 Available on both tiers
 -----------------------
 
