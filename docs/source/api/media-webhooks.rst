@@ -4,7 +4,7 @@
 Signed media webhooks
 =====================
 
-Media webhooks are available for supported JSON requests on the Pay-to-Go API (``/v1``). Availability depends on deployment of `Lightning PR #639 <https://github.com/sharktide/InferencePort-Lightning/pull/639>`__.
+Media webhooks are available for supported JSON requests on the Pay-to-Go API (``/v1``).
 
 Add a ``webhook`` object to a JSON generation request. Use a public HTTPS endpoint on port 443 and a random secret (16–256 characters, e.g. Python's ``secrets.token_urlsafe(32)``). Keep the secret on your server. Use a separate secret for each receiving application.
 
