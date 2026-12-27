@@ -9,6 +9,9 @@ and production integrations. Each request is metered against your wallet
 balance rather than plan quotas. See :doc:`../get-started/quickstart` for a
 first request.
 
+For signed completion and failure callbacks on supported media requests, see
+:doc:`media-webhooks`.
+
 Base URL
 --------
 
