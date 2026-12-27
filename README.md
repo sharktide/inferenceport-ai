@@ -87,6 +87,10 @@ The packaged app provides installers for Windows, macOS, and Linux (see `package
 - Chat responses stream in the UI; sessions can be saved and reopened later from the Sessions menu.
 - Launch a Hugging Face Space or website card from the UI to open it in your default browser.
 
+## Lightning cloud API
+
+- [Signed media generation webhooks](docs/media-webhooks.md): receive completion and failure notifications, verify signatures, and handle retries.
+
 ## Privacy & security
 
 InferencePortAI is designed for local-first use:
