@@ -266,6 +266,8 @@ Request fields:
 * ``mode`` — optional string. ``fantasy`` or ``realistic``.
 * ``image_urls`` — optional array of up to 2 URLs or base64 data URIs for
   image-to-image conditioning.
+* ``asset_format`` — optional final raster output format. See
+  :ref:`automatic-asset-conversion`.
 
 Response:
 
@@ -290,7 +292,90 @@ Image editing
 
 ``POST /v1/images/edits`` edits an existing image. It accepts an OpenAI-style
 multipart form (``prompt``, ``model``, ``image`` or ``image[]``, ``n`` up to 4)
-or a JSON body with ``prompt``, ``model`` and ``images``.
+or a JSON body with ``prompt``, ``model`` and ``images``. Both forms accept
+``asset_format`` to override automatic asset conversion.
+
+.. _automatic-asset-conversion:
+
+Automatic asset conversion
+--------------------------
+
+Set a default under **Console → Settings → Generation → Asset conversion**
+for your personal workspace or organization. The default applies to Pay-to-Go
+image generations and edits made with that workspace's API keys or session.
+It is independent of asset storage and does not change generation pricing.
+The default is ``original`` (no conversion).
+
+Supported formats:
+
+.. list-table::
+   :header-rows: 1
+   :widths: 20 25 55
+
+   * - Value
+     - MIME type
+     - Behavior
+   * - ``original``
+     - Model-dependent
+     - Keep the upstream file format.
+   * - ``webp``
+     - ``image/webp``
+     - Lossy compression, supports transparency.
+   * - ``avif``
+     - ``image/avif``
+     - Lossy compression, supports transparency.
+   * - ``png``
+     - ``image/png``
+     - Lossless raster encoding, supports transparency.
+   * - ``jpeg``
+     - ``image/jpeg``
+     - Lossy encoding; transparent pixels are composited on white.
+
+For a single request, send ``asset_format`` in the JSON body or as a multipart
+form field for edits. The override takes precedence over the workspace default.
+An explicit model-native ``output_format`` takes precedence over the workspace
+default when ``asset_format`` is omitted. SVG and GIF/animated outputs are not
+converted, regardless of the setting. This is a post-processing step, not a
+provider-specific generation parameter.
+
+.. code-block:: bash
+
+   curl https://api.inferenceport.ai/v1/images/generations \\
+     -H "Authorization: Bearer YOUR_API_KEY" \\
+     -H "Content-Type: application/json" \\
+     -d '{"prompt":"A mountain lake", "asset_format":"avif"}'
+
+With conversion enabled, set ``response_format`` to ``url`` to return a
+converted temporary asset URL instead of base64. For successful conversions,
+``data[].mime_type`` describes the actual bytes and ``data[].conversion`` is
+``{"status":"converted","format":"avif"}`` (format varies by request).
+If Buckets automatic storage is enabled, the converted bytes and MIME type
+are stored, and existing storage URL behavior applies.
+
+To disable conversion for a single request, pass ``"asset_format":"original"``.
+Invalid values return HTTP 400 before generation. Conversion is best-effort:
+if encoding, download, size limits (16 MiB and 16 megapixels), or capacity
+prevent conversion, the original image is returned with
+``data[].conversion.status`` set to ``failed``. Original and skipped outputs
+have no conversion status. Check the response MIME type and status before
+assuming a particular output format. The conversion setting does not affect
+legacy ``/gen`` routes, chat, video, audio, or 3D outputs.
+
+Workspace settings API
+~~~~~~~~~~~~~~~~~~~~~~
+
+Signed-in sessions can read and update the current workspace preference using
+``GET /v1/asset-conversion`` and ``PUT /v1/asset-conversion``. For an organization,
+send ``X-InferencePort-Org`` with its slug; the session must have permission to
+manage organization policies. API keys cannot change workspace preferences.
+Both routes return ``{"format":"webp"}`` (or the currently selected format).
+
+.. code-block:: bash
+
+   curl -X PUT https://api.inferenceport.ai/v1/asset-conversion \\
+     -H "Authorization: Bearer YOUR_SESSION_TOKEN" \\
+     -H "Content-Type: application/json" \\
+     -d '{"format":"webp"}'
 
 Synchronous video generation
 ----------------------------
