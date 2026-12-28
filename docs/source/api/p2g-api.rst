@@ -266,7 +266,7 @@ Request fields:
 * ``mode`` — optional string. ``fantasy`` or ``realistic``.
 * ``image_urls`` — optional array of up to 2 URLs or base64 data URIs for
   image-to-image conditioning.
-* ``asset_format`` — optional final raster output format. See
+* ``asset_format`` — optional final static image output format (images only). See
   :ref:`automatic-asset-conversion`.
 
 Response:
@@ -293,16 +293,21 @@ Image editing
 ``POST /v1/images/edits`` edits an existing image. It accepts an OpenAI-style
 multipart form (``prompt``, ``model``, ``image`` or ``image[]``, ``n`` up to 4)
 or a JSON body with ``prompt``, ``model`` and ``images``. Both forms accept
-``asset_format`` to override automatic asset conversion.
+``asset_format`` to override automatic image conversion.
 
 .. _automatic-asset-conversion:
 
 Automatic asset conversion
 --------------------------
 
-Set a default under **Console → Settings → Generation → Asset conversion**
-for your personal workspace or organization. The default applies to Pay-to-Go
-image generations and edits made with that workspace's API keys or session.
+Asset conversion currently supports **static raster images only**. It applies
+exclusively to ``POST /v1/images/generations`` and ``POST /v1/images/edits``.
+Video, audio, 3D, text/chat, embeddings, and legacy ``/gen`` endpoints are not
+supported by this feature. Native vector and animated images remain unchanged.
+
+Set a default under **Console → Settings → Asset conversion → Automatic image conversion**
+for your personal workspace or organization. The default applies to these image
+endpoints when called with that workspace's API keys or session.
 It is independent of asset storage and does not change generation pricing.
 The default is ``original`` (no conversion).
 
@@ -364,7 +369,7 @@ legacy ``/gen`` routes, chat, video, audio, or 3D outputs.
 Workspace settings API
 ~~~~~~~~~~~~~~~~~~~~~~
 
-Signed-in sessions can read and update the current workspace preference using
+Signed-in sessions can read and update the current workspace image-only preference using
 ``GET /v1/asset-conversion`` and ``PUT /v1/asset-conversion``. For an organization,
 send ``X-InferencePort-Org`` with its slug; the session must have permission to
 manage organization policies. API keys cannot change workspace preferences.
