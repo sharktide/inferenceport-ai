@@ -554,14 +554,15 @@ Query parameters:
 
 Request body fields:
 
-* ``model`` — required string, such as ``tripoSR``, ``sf3d``, ``trellis2`` or
-  ``asset-harvester``. ``GET /v1/3d/models`` lists every 3D model.
+* ``model`` — required string, such as ``ip3d-v1.0``, ``tripoSR``, ``sf3d``,
+  ``trellis2`` or ``asset-harvester``. ``GET /v1/3d/models`` lists every 3D model.
 * ``image_urls`` — array of URLs or base64 data URIs; required for image-only models.
   The first element is used by single-image models. Seed3D, Meshy and Tripo accept
   multiple views. Image input is optional for supported text-to-3D requests.
 * ``prompt`` — text input for text-capable models, including Meshy, Tripo and IP3D.
-  Not used by TripoSR or Seed3D.
-* ``resolution`` - Resolution for generation with Trellis 2 - "low", "medium", or "high". Default is "low". (Optional, only applicable for Trellis 2 model.)
+  Required by IP3D. Not used by TripoSR or Seed3D.
+* ``resolution`` — optional quality tier. Trellis 2 takes ``low``, ``medium`` or
+  ``high`` (default ``low``). For IP3D, see below.
 
 Async response (HTTP 202):
 
@@ -590,6 +591,66 @@ Sync response (HTTP 200, ``?sync=true`` only):
        "model_count": 1
      }
    }
+
+IP3D v1.0 (``ip3d-v1.0``, ``ip3d-v1.0-pro``)
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+IP3D is InferencePort's own text-to-3D pipeline. It plans the object from your
+prompt, renders a reference image, reviews and corrects that image, then
+builds a textured GLB from it.
+
+* ``ip3d-v1.0`` (alias ``ip3d``) builds the model from one view.
+* ``ip3d-v1.0-pro`` (alias ``ip3d-pro``) adds back, left and right views, drops
+  any that do not match the front, and builds the model from the rest. The job
+  fails if the front image does not pass review.
+
+Request fields:
+
+* ``prompt`` — required, up to 2,000 characters.
+* ``image_urls`` — optional, up to four reference images as URLs or base64 data
+  URIs. Each must be PNG or JPEG, at least 256 pixels on each side, at most
+  10 MiB and 40 million pixels.
+* ``resolution`` — optional quality tier: ``low``, ``medium`` (default) or
+  ``high`` on ``ip3d-v1.0``; ``medium``, ``high`` (default) or ``ultra`` on
+  ``ip3d-v1.0-pro``.
+* ``n`` must be 1, and ``output_format`` is ``glb`` only.
+
+.. list-table::
+   :widths: 50 25 25
+   :header-rows: 1
+
+   * - ``resolution``
+     - ``ip3d-v1.0``
+     - ``ip3d-v1.0-pro``
+   * - ``low``
+     - $0.45
+     - Not available
+   * - ``medium``
+     - $0.49 (default)
+     - $1.09
+   * - ``high``
+     - $0.59
+     - $1.29 (default)
+   * - ``ultra``
+     - Not available
+     - $3.09
+
+Each reference image adds $0.03 on either model.
+
+A Pro job that is still generating after 13.5 minutes fails and is refunded.
+
+.. code-block:: json
+
+   {
+     "model": "ip3d-v1.0-pro",
+     "prompt": "A compact wooden desk lamp with a brass shade",
+     "resolution": "high"
+   }
+
+Besides ``model_glb_b64_bytes``, a completed IP3D result has
+``reference_image_urls``, temporary links to the images it built from (kept for
+48 hours), and ``pipeline``, which records the quality tier, the views used and
+the image review score.
 
 Seed3D 3.0 (``seed3d-3.0``)
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -652,6 +713,40 @@ and up respectively. See the upstream
 `multi-view guide <https://runware.ai/docs/models/bytedance-seed3d-3-0/guides/multi-view-images>`__
 for additional illustrations.
 
+Pricing is a base rate for the geometry quality plus a texture add-on:
+
+.. list-table::
+   :widths: 60 40
+   :header-rows: 1
+
+   * - Geometry quality
+     - Base price
+   * - ``low``
+     - $0.168
+   * - ``medium`` (default)
+     - $0.216
+   * - ``high``
+     - $0.408
+   * - ``xhigh``
+     - $0.504
+   * - ``ultra``
+     - $2.184
+
+.. list-table::
+   :widths: 60 40
+   :header-rows: 1
+
+   * - Texture
+     - Add-on
+   * - None (``texture: false``)
+     - $0.00
+   * - 4096 (default)
+     - $0.288
+   * - 8192
+     - $0.432
+
+For example, the default ``medium`` request with a 4096 texture costs $0.504.
+
 Example high-detail geometry-only request:
 
 .. code-block:: json
@@ -680,6 +775,27 @@ in area. Use ``n: 1`` and GLB output. Optional parameters include:
   ``pbr`` and ``reference_image_urls`` apply only with textures enabled.
 * ``topology``, ``poly_count`` and ``decimation`` require ``remesh: true``;
   do not combine ``poly_count`` with ``decimation``.
+
+Pricing is $0.80 for the untextured mesh, plus these add-ons:
+
+.. list-table::
+   :widths: 60 40
+   :header-rows: 1
+
+   * - Option
+     - Add-on
+   * - No texture (``texture: false``)
+     - $0.00
+   * - 2048 (default) or 4096 texture
+     - $0.40
+   * - 8192 texture
+     - $0.60
+   * - ``geometry_resolution`` ``standard`` (default)
+     - $0.00
+   * - ``geometry_resolution`` ``2K`` or ``4K``
+     - $0.20
+
+A default textured request therefore costs $1.20.
 
 Tripo (``tripo-h3.5``, ``tripo-p2``, ``tripo-v3.1``)
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
@@ -790,6 +906,14 @@ Reference preparation for sculptures and 3D printing
      - Model
      - Price (per Gen)
      - ID
+   * - InferencePort
+     - IP3D v1.0
+     - From $0.45
+     - ``ip3d-v1.0``
+   * - InferencePort
+     - IP3D v1.0 Pro
+     - From $1.09
+     - ``ip3d-v1.0-pro``
    * - Nvidia
      - Asset Harvester
      - $0.25
@@ -814,6 +938,14 @@ Reference preparation for sculptures and 3D printing
      - Trellis 2 High Res
      - $0.35
      - ``trellis2``
+   * - Meshy
+     - Meshy 7.5
+     - From $0.80
+     - ``meshy-7.5``
+   * - ByteDance
+     - Seed3D 3.0
+     - From $0.168
+     - ``seed3d-3.0``
    * - Tripo
      - Tripo H3.5
      - From $0.30
@@ -922,7 +1054,8 @@ report a billing reconciliation outcome. Provider payloads, signed URLs and
 credentials are never returned as error text.
 
 **Recommended polling interval**: 4–10 seconds. Most jobs complete within
-1–5 minutes depending on model and server load.
+1–5 minutes depending on model and server load. Some models and high quality
+tiers can take longer.
 
 **Full async workflow example** (Python):
 
@@ -956,8 +1089,8 @@ credentials are never returned as error text.
 
 Output fields in ``data[]``:
 
-* ``model_glb_b64_bytes`` — Base64-encoded GLB bytes. Present when
-  ``model`` is ``"tripoSR"``.
+* ``model_glb_b64_bytes`` — Base64-encoded GLB bytes. Present for every model
+  except Asset Harvester.
 * ``model_ply_b64_bytes`` — Base64-encoded PLY (Gaussian Splat) bytes.
   Present when ``model`` is ``"asset-harvester"``.
 * ``orbit_video_b64_bytes`` — Base64-encoded MP4 showing a 360° orbit.
