@@ -71,7 +71,7 @@ export async function generatePresentation(input: unknown, signal?: AbortSignal,
 				case "table": {
 					const rows = list(e.rows, 20).map(row => list(row, 12).map(cell => str(cell, 250)));
 					if (rows.some(row => row.length !== rows[0]!.length)) throw new Error("Table rows must have equal lengths");
-					slide.addTable(rows, { ...pos, fontFace: font, fontSize: Math.min(size, 24), color: ink, border: { type: "solid", pt: 0.5, color: "CBD5E1" }, margin: 0.05, autoPage: false, rowH: h / rows.length });
+					slide.addTable(rows.map(row => row.map(text => ({ text }))), { ...pos, fontFace: font, fontSize: Math.min(size, 24), color: ink, border: { type: "solid", pt: 0.5, color: "CBD5E1" }, margin: 0.05, autoPage: false, rowH: h / rows.length });
 					break;
 				}
 				case "chart": {
