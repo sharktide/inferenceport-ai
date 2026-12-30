@@ -154,7 +154,6 @@ default ``lightning`` router model and any override models configured in
        },
        {
          "id": "my-custom-model",
-         "upstream_id": "gpt-4o",
          "name": "My Custom Model",
          "created": 1767225600,
          "context_length": 128000,
