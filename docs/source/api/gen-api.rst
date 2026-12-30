@@ -1,3 +1,6 @@
+.. meta::
+   :description: The InferencePort Generation API (/gen) runs chat, image, video and audio generation against your subscription plan's daily quotas.
+
 Generation API
 ==============
 
@@ -61,7 +64,7 @@ Returns the normalized plan catalog used by the UI.
      "defaultPlanKey": "free",
      "plans": [
        { "key": "free", "name": "Free Tier", "url": "", "price": 0, "limits": { ... }, "order": 0 },
-       { "key": "light", "name": "Light Plan", "url": "https://...", "price": 5, "limits": { ... }, "order": 1 }
+       { "key": "light", "name": "Light Plan", "url": "https://...", "price": 9.99, "limits": { ... }, "order": 1 }
      ]
    }
 
@@ -76,7 +79,7 @@ Status and discovery endpoints
 ``GET /``
 ~~~~~~~~~
 
-Permanent redirect to ``https://inference.js.org``.
+Redirects to the InferencePort website.
 
 ``GET /models``
 ~~~~~~~~~~~~~~~
@@ -151,7 +154,6 @@ default ``lightning`` router model and any override models configured in
        },
        {
          "id": "my-custom-model",
-         "upstream_id": "gpt-4o",
          "name": "My Custom Model",
          "created": 1767225600,
          "context_length": 128000,
@@ -364,12 +366,6 @@ Request fields:
 Sound-effect and music generation. Returns raw ``audio/mpeg`` bytes. Accepts
 ``prompt`` as JSON body (POST) or URL path param (GET).
 
-``POST /gen/tts`` and ``GET /gen/tts/{prompt}``
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
-Text-to-speech generation. Returns raw ``audio/mpeg`` bytes. Accepts
-``prompt`` as JSON body (POST) or URL path param (GET).
-
 3D generation
 -------------
 
@@ -380,7 +376,7 @@ Text-to-speech generation. Returns raw ``audio/mpeg`` bytes. Accepts
    Direct calls to ``/gen/3d/generations`` without a valid internal P2G token
    will return HTTP 403.
 
-See the `P2G API docs <p2g-api.html>`_ for the full 3D generation reference,
+See the `Pay-to-Go API docs <p2g-api.html>`__ for the full 3D generation reference,
 including cURL examples, request/response schemas, and credit pricing.
 
 Embeddings and realtime

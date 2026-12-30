@@ -1,9 +1,16 @@
-Pay-2-Go (P2G) API
+.. meta::
+   :description: InferencePort Pay-to-Go API: credit-billed chat, images, video, audio and 3D with account, ledger and API key endpoints.
+
+Pay-to-Go (P2G) API
 ===================
 
-The Pay-2-Go API is the credit-billed API for enterprise and production
-integrations. Each request is metered against your wallet balance rather than
-plan quotas.
+The Pay-to-Go API is the credit-billed, OpenAI-compatible API for applications
+and production integrations. Each request is metered against your wallet
+balance rather than plan quotas. See :doc:`../get-started/quickstart` for a
+first request.
+
+For signed completion and failure callbacks on supported media requests, see
+:doc:`media-webhooks`.
 
 Base URL
 --------
@@ -15,7 +22,7 @@ Base URL
 Authentication
 --------------
 
-The P2G router resolves either a Supabase JWT or a dashboard-generated API key.
+The P2G router resolves either a signed-in session token or an API key.
 All requests require an ``Authorization: Bearer`` header.
 
 .. code-block:: bash
@@ -23,52 +30,22 @@ All requests require an ``Authorization: Bearer`` header.
    curl https://api.inferenceport.ai/v1/me \
      -H "Authorization: Bearer YOUR_TOKEN"
 
-Account and config
-------------------
-
-``GET /v1/config``
-~~~~~~~~~~~~~~~~~~
-
-Returns the public dashboard configuration used by the web console.
-
-.. code-block:: json
-
-   {
-     "dashboard": {
-       "appName": "InferencePort AI",
-       "homeUrl": "https://inference.js.org",
-       "apiBaseUrl": "https://api.inferenceport.ai",
-       "supportEmail": "inferenceportai@gmail.com"
-     },
-     "supabase": {
-       "url": "https://...",
-       "publishableKey": "...",
-       "resetRedirectUrl": "https://inference.js.org/reset.html"
-     },
-     "billing": {
-       "currency": "USD",
-       "packs": []
-     },
-     "pricing": {
-       "textCreditPerMillionTokens": 0.75,
-       "imageCreditPerImage": 0.02,
-       "videoCreditPerSecond": 0.01,
-       "audioCreditPerSecond": 0.01,
-       "audioDefaultSeconds": 10
-     },
-     "models": [],
-     "notices": [],
-     "limits": {
-       "requestsPerMinutePerIdentity": 120,
-       "minimumTextCreditsBalance": 10
-     },
-     "generated_at": "2026-06-13T12:00:00Z"
-   }
+Account
+-------
 
 ``GET /v1/me``
 ~~~~~~~~~~~~~~
 
-Returns the current wallet and usage summary for the authenticated identity.
+A signed-in session returns its wallet and usage summary. Every valid Lightning API
+key can verify its identity and key metadata here. An API key also receives
+``wallet`` (balance, paid and promotional credits) and ``usage_summary`` only if
+it has the ``management`` capability; an organization key must additionally
+have an active organization billing role with ``billing.read``. No Stripe
+customer identifiers or deployment details are returned to API keys. The wallet
+belongs to the key's own billing workspace, never a different workspace. If
+these permissions are absent, the fields are omitted, not zero.
+
+Example signed-in response:
 
 .. code-block:: json
 
@@ -133,7 +110,7 @@ Model listing
 ``GET /v1/models``
 ~~~~~~~~~~~~~~~~~~
 
-Returns the same model list as ``/gen/models`` in OpenAI-compatible format.
+Returns the model catalog in OpenAI-compatible format. See :doc:`models`.
 
 .. code-block:: text
 
@@ -144,6 +121,10 @@ Returns the same model list as ``/gen/models`` in OpenAI-compatible format.
 
 API key management
 ------------------
+
+Creating or changing keys needs a signed-in session. Listing and revoking also
+work with an API key that has the ``management`` scope, as does reading the
+credit ledger. See :doc:`../get-started/authentication`.
 
 ``GET /v1/lightning-api-keys``
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -294,6 +275,8 @@ Request fields:
 * ``mode`` — optional string. ``fantasy`` or ``realistic``.
 * ``image_urls`` — optional array of up to 2 URLs or base64 data URIs for
   image-to-image conditioning.
+* ``asset_format`` — optional final static image output format (images only). See
+  :ref:`automatic-asset-conversion`.
 
 Response:
 
@@ -313,15 +296,110 @@ Response:
      }
    }
 
-Synchronous Video generation
-----------------
+Image editing
+-------------
+
+``POST /v1/images/edits`` edits an existing image. It accepts an OpenAI-style
+multipart form (``prompt``, ``model``, ``image`` or ``image[]``, ``n`` up to 4)
+or a JSON body with ``prompt``, ``model`` and ``images``. Both forms accept
+``asset_format`` to override automatic image conversion.
+
+.. _automatic-asset-conversion:
+
+Automatic asset conversion
+--------------------------
+
+Asset conversion currently supports **static raster images only**. It applies
+exclusively to ``POST /v1/images/generations`` and ``POST /v1/images/edits``.
+Video, audio, 3D, text/chat, embeddings, and legacy ``/gen`` endpoints are not
+supported by this feature. Native vector and animated images remain unchanged.
+
+Set a default under **Console → Settings → Asset conversion → Automatic image conversion**
+for your personal workspace or organization. The default applies to these image
+endpoints when called with that workspace's API keys or session.
+It is independent of asset storage and does not change generation pricing.
+The default is ``original`` (no conversion).
+
+Supported formats:
+
+.. list-table::
+   :header-rows: 1
+   :widths: 20 25 55
+
+   * - Value
+     - MIME type
+     - Behavior
+   * - ``original``
+     - Model-dependent
+     - Keep the upstream file format.
+   * - ``webp``
+     - ``image/webp``
+     - Lossy compression, supports transparency.
+   * - ``avif``
+     - ``image/avif``
+     - Lossy compression, supports transparency.
+   * - ``png``
+     - ``image/png``
+     - Lossless raster encoding, supports transparency.
+   * - ``jpeg``
+     - ``image/jpeg``
+     - Lossy encoding; transparent pixels are composited on white.
+
+For a single request, send ``asset_format`` in the JSON body or as a multipart
+form field for edits. The override takes precedence over the workspace default.
+An explicit model-native ``output_format`` takes precedence over the workspace
+default when ``asset_format`` is omitted. SVG and GIF/animated outputs are not
+converted, regardless of the setting. This is a post-processing step, not a
+provider-specific generation parameter.
+
+.. code-block:: bash
+
+   curl https://api.inferenceport.ai/v1/images/generations \
+     -H "Authorization: Bearer YOUR_API_KEY" \
+     -H "Content-Type: application/json" \
+     -d '{"prompt":"A mountain lake", "asset_format":"avif"}'
+
+With conversion enabled, set ``response_format`` to ``url`` to return a
+converted temporary asset URL instead of base64. For successful conversions,
+``data[].mime_type`` describes the actual bytes and ``data[].conversion`` is
+``{"status":"converted","format":"avif"}`` (format varies by request).
+If Buckets automatic storage is enabled, the converted bytes and MIME type
+are stored, and existing storage URL behavior applies.
+
+To disable conversion for a single request, pass ``"asset_format":"original"``.
+Invalid values return HTTP 400 before generation. Conversion is best-effort:
+if encoding, download, size limits (16 MiB and 16 megapixels), or capacity
+prevent conversion, the original image is returned with
+``data[].conversion.status`` set to ``failed``. Original and skipped outputs
+have no conversion status. Check the response MIME type and status before
+assuming a particular output format. The conversion setting does not affect
+legacy ``/gen`` routes, chat, video, audio, or 3D outputs.
+
+Workspace settings API
+~~~~~~~~~~~~~~~~~~~~~~
+
+Signed-in sessions can read and update the current workspace image-only preference using
+``GET /v1/asset-conversion`` and ``PUT /v1/asset-conversion``. For an organization,
+send ``X-InferencePort-Org`` with its slug; the session must have permission to
+manage organization policies. API keys cannot change workspace preferences.
+Both routes return ``{"format":"webp"}`` (or the currently selected format).
+
+.. code-block:: bash
+
+   curl -X PUT https://api.inferenceport.ai/v1/asset-conversion \
+     -H "Authorization: Bearer YOUR_SESSION_TOKEN" \
+     -H "Content-Type: application/json" \
+     -d '{"format":"webp"}'
+
+Synchronous video generation
+----------------------------
 
 ``POST /v1/videos/generations``
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 .. warning::
   The synchronous video generation endpoint is **deprecated**. Use the async endpoint
-  for better preformance and relaibility, as synchrnous requests will automatically cutoff
+  for better performance and reliability, as synchronous requests will automatically cutoff
   generations running longer than 100 seconds. See the :doc:`video-async-api` section for more details.
 
 Credit-metered video generation. Charges per second of video from your wallet.
@@ -402,6 +480,12 @@ Response is raw ``audio/mpeg`` bytes with credit charge headers:
    * - ``X-Payg-Unit-Label``
      - Always ``seconds``
 
+Other audio endpoints
+~~~~~~~~~~~~~~~~~~~~~
+
+Speech, transcription, voice conversion, stem separation and dubbing are in the
+:doc:`audio`.
+
 Embeddings
 ----------
 
@@ -470,11 +554,13 @@ Query parameters:
 
 Request body fields:
 
-* ``model`` — required string. ``"asset-harvester"``, ``"tripoSR"``, ``sf3d`` or ``trellis2``.
-* ``image_urls`` — required array. At least one URL or base64 data URI.
-  The first element is used as the input image.
-* ``prompt`` — required string **when** ``model`` is ``"asset-harvester"``.
-  Not used by TripoSR.
+* ``model`` — required string, such as ``tripoSR``, ``sf3d``, ``trellis2`` or
+  ``asset-harvester``. ``GET /v1/3d/models`` lists every 3D model.
+* ``image_urls`` — array of URLs or base64 data URIs; required for image-only models.
+  The first element is used by single-image models. Seed3D, Meshy and Tripo accept
+  multiple views. Image input is optional for supported text-to-3D requests.
+* ``prompt`` — text input for text-capable models, including Meshy, Tripo and IP3D.
+  Not used by TripoSR or Seed3D.
 * ``resolution`` - Resolution for generation with Trellis 2 - "low", "medium", or "high". Default is "low". (Optional, only applicable for Trellis 2 model.)
 
 Async response (HTTP 202):
@@ -505,8 +591,196 @@ Sync response (HTTP 200, ``?sync=true`` only):
      }
    }
 
-Pricing
-^^^^^^^
+Seed3D 3.0 (``seed3d-3.0``)
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+Seed3D produces GLB geometry from one to six static JPEG or PNG images. Each
+image must be 300–6000 pixels per side, with width/height between 0.4 and 2.5,
+and at most 30 MiB. Use HTTPS URLs or base64 data URIs. Set ``n`` to 1;
+``prompt`` is not supported.
+
+.. list-table::
+   :header-rows: 1
+   :widths: 28 72
+
+   * - Parameter
+     - Accepted values
+   * - ``image_roles``
+     - Array parallel to ``image_urls``: ``front``, ``back``, ``left``,
+       ``right``, ``top``, ``bottom``. Roles are unique and exactly one
+       must be ``front``. A single image defaults to ``front``; multiple
+       images require roles.
+   * - ``geometry_quality``
+     - ``low``, ``medium`` (default), ``high``, ``xhigh``, ``ultra``.
+   * - ``geometry_detail``
+     - ``smooth`` or ``micro``, optional and valid only for
+       ``high``, ``xhigh`` or ``ultra``.
+   * - ``face_count``
+     - Optional integer target; actual mesh count can differ. See ranges below.
+   * - ``texture``
+     - Boolean, default ``true``. Set ``false`` for geometry only.
+   * - ``texture_size``
+     - 4096 (default) or 8192; omit when ``texture`` is false.
+   * - ``output_format``
+     - ``glb`` only.
+
+.. list-table::
+   :header-rows: 1
+
+   * - Geometry quality
+     - Allowed face_count
+   * - low
+     - 10,000–500,000
+   * - medium
+     - 30,000–1,000,000
+   * - high
+     - 30,000–2,000,000
+   * - xhigh
+     - 1,500,000–2,500,000
+   * - ultra
+     - 2,000,000–3,500,000
+
+View orientation
+""""""""""""""""
+
+Assign roles based on the camera position relative to the front view, not the
+subject's own left or right. With the subject facing the front camera,
+move the camera left around the stationary subject for ``left`` (the nose
+points toward the image's right edge). Moving right produces the opposite
+profile. ``back`` is the rear view; ``top`` and ``bottom`` look down
+and up respectively. See the upstream
+`multi-view guide <https://runware.ai/docs/models/bytedance-seed3d-3-0/guides/multi-view-images>`__
+for additional illustrations.
+
+Example high-detail geometry-only request:
+
+.. code-block:: json
+
+   {
+     "model": "seed3d-3.0",
+     "image_urls": ["https://example.com/front.jpg", "https://example.com/left.jpg"],
+     "image_roles": ["front", "left"],
+     "geometry_quality": "xhigh",
+     "geometry_detail": "micro",
+     "face_count": 2500000,
+     "texture": false
+   }
+
+Meshy 7.5 (``meshy-7.5``)
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+Provide either a prompt (up to 800 characters) or one to four JPEG/PNG
+images of the same object, front view first. Images must be at least 32 pixels
+on each side, no larger than 20,000,000 bytes and at most 178,956,970 pixels
+in area. Use ``n: 1`` and GLB output. Optional parameters include:
+
+* ``texture`` (default true), ``geometry_resolution`` (standard, 2K, 4K),
+  ``image_enhancement`` (image input only) and ``remesh``.
+* ``texture_size`` (2048, 4096, 8192), ``texture_model``, ``texture_prompt``,
+  ``pbr`` and ``reference_image_urls`` apply only with textures enabled.
+* ``topology``, ``poly_count`` and ``decimation`` require ``remesh: true``;
+  do not combine ``poly_count`` with ``decimation``.
+
+Tripo (``tripo-h3.5``, ``tripo-p2``, ``tripo-v3.1``)
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+H3.5 is for detailed assets; P2 builds low-poly, game-ready meshes. Provide
+either a prompt (up to 1,024 characters) or one to four images of the same
+object, in the order front, left, back, right. Images must be PNG, JPEG or
+WebP, at most 20 MiB and at least 32 pixels on each side. Use ``n: 1`` and GLB
+output. Optional parameters for both models:
+
+* ``texture`` (default true), ``texture_quality`` (``fast``, ``standard``,
+  ``detailed``, ``extreme``) and ``pbr``.
+* ``face_count``: 1,000 to 2,000,000 on H3.5, 48 to 50,000 on P2.
+* ``negative_prompt`` (with a prompt only), ``seed``, ``auto_size`` and
+  ``orientation`` (``default``, ``align_image``).
+* ``texture_alignment`` (``original_image``, ``geometry``; image input only),
+  ``remove_lighting`` and ``image_auto_fix`` (exactly one image).
+
+H3.5 also accepts ``geometry_quality`` (``standard``, ``detailed``),
+``compress`` and ``generate_parts``, which returns an untextured model split
+into parts. P2's quad output is not available through this endpoint.
+
+.. list-table::
+   :widths: 50 25 25
+   :header-rows: 1
+
+   * - Texture
+     - H3.5
+     - P2
+   * - None (``texture: false``)
+     - $0.30
+     - $1.00
+   * - ``fast`` or ``standard`` (default)
+     - $0.40
+     - $1.10
+   * - ``detailed``
+     - $0.50
+     - $1.20
+   * - ``extreme``
+     - $0.60
+     - $1.30
+
+On H3.5, detailed geometry adds $0.15 and ``generate_parts`` adds $0.30.
+
+Tripo 3D v3.1 (``tripo-v3.1``) takes the same prompt or images, with these
+differences: prompts need at least 2 characters, images at least 128 pixels on
+each side, ``texture_quality`` is ``standard`` or ``detailed``, ``face_count``
+is 500 to 20,000, and ``remove_lighting`` and ``compress`` are not available.
+It also accepts ``geometry_quality``, ``generate_parts`` and
+``smart_low_poly``. Its GLB files use meshopt compression by default, so your
+viewer needs a meshopt decoder.
+
+.. list-table::
+   :widths: 50 25 25
+   :header-rows: 1
+
+   * - v3.1 texture
+     - From a prompt
+     - From images
+   * - None (``texture: false``)
+     - $0.10
+     - $0.20
+   * - ``standard`` (default)
+     - $0.20
+     - $0.30
+   * - ``detailed``
+     - $0.30
+     - $0.40
+
+On v3.1, detailed geometry adds $0.20, ``smart_low_poly`` $0.10 and
+``generate_parts`` $0.20.
+
+.. code-block:: json
+
+   {
+     "model": "tripo-h3.5",
+     "prompt": "A compact wooden desk lamp with a brass shade",
+     "texture_quality": "detailed"
+   }
+
+Reference preparation for sculptures and 3D printing
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+* Start from a sharp, well-lit picture with an unobstructed silhouette and
+  a simple background. Keep ears, paws, tail and other intended features
+  inside the frame.
+* When using multiple views, keep the pose, scale and proportions consistent.
+  Choose video frames only if the subject's pose is unchanged.
+* For fine animal fur or whiskers, try a clean, neutral clay-render reference
+  that preserves the likeness; photographic highlights and tiny isolated
+  strands may produce unwanted ridges or holes. This is a technique to test,
+  not a guarantee of accurate reconstruction.
+* Compare inexpensive low-tier geometry first, then use a higher tier for
+  the final surface. For a single-material print, disable texture.
+* Inspect the generated mesh in a slicer or mesh editor for watertightness,
+  non-manifold edges, self-intersections, minimum feature thickness and
+  intended print scale. Generative reconstruction estimates unseen surfaces;
+  even a detailed GLB is not automatically print-ready.
+
+3D pricing
+^^^^^^^^^^
 
 .. list-table::
    :widths: 25 35 20 20
@@ -540,6 +814,18 @@ Pricing
      - Trellis 2 High Res
      - $0.35
      - ``trellis2``
+   * - Tripo
+     - Tripo H3.5
+     - From $0.30
+     - ``tripo-h3.5``
+   * - Tripo
+     - Tripo P2
+     - From $1.00
+     - ``tripo-p2``
+   * - Tripo
+     - Tripo 3D v3.1
+     - From $0.10
+     - ``tripo-v3.1``
 
 .. note::
     When using Trellis 2, to set the resolution, pass the ``resolution`` parameter in the request body with one of the following values: "low", "medium", or "high". If not specified, the default resolution is "low".
@@ -571,7 +857,7 @@ Possible ``status`` values:
      - Generation finished. ``data`` field contains the model output.
    * - ``failed``
      - Generation failed. ``error`` field contains a human-readable reason.
-       Credits have been refunded automatically.
+       Check the refund fields; settlement can still be pending or unknown.
 
 Response while pending or processing (HTTP 202):
 
@@ -612,9 +898,28 @@ Response on failure (HTTP 200):
      "model": "tripoSR",
      "created_at": 1718300000.0,
      "completed_at": 1718300045.1,
-     "usage": { "payg_credits_charged": 0.07, "model_count": 1 }, // Price varies by model and resolution
-     "error": "TripoSR job abc123 failed: out of memory"
+     "usage": {
+       "payg_credits_charged": 0.07,
+       "model_count": 1,
+       "refunded": true,
+       "payg_credits_refunded": 0.07,
+       "payg_credits_net_charged": 0.0
+     },
+     "refunded": true,
+     "error": "TripoSR generation failed",
+     "error_code": "provider_error"
    }
+
+The original ``usage.payg_credits_charged`` remains the gross submission
+charge for compatibility. ``usage.payg_credits_refunded`` is the confirmed
+refund, and ``usage.payg_credits_net_charged`` is the net amount.
+On failure, ``refunded`` is true only when a refund has been recorded; null
+means the refund outcome is not yet known (including older job snapshots).
+Check the ledger if the outcome is unknown. Error codes are safe categories:
+``invalid_image``, ``invalid_request``, ``moderation``, ``timeout``,
+``provider_unavailable`` and ``provider_error``. Interrupted jobs may also
+report a billing reconciliation outcome. Provider payloads, signed URLs and
+credentials are never returned as error text.
 
 **Recommended polling interval**: 4–10 seconds. Most jobs complete within
 1–5 minutes depending on model and server load.
@@ -670,28 +975,18 @@ Output fields in ``data[]``:
    to change. Contact support if you're interested in using or providing
    feedback on this feature.
 
-Stripe
-------
-
-``GET /v1/stripe/reconcile/{session_id}``
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
-Looks up a Stripe checkout session and returns reconciliation details,
-including payment method info and receipt URL. Used by the console confirm
-page.
-
 Pricing
 -------
 
 P2G pricing is credit-based. The rates vary by model, resolution, length, and generation type.
 
-The console at ``https://console.inferenceport.ai`` always shows the live dashboard values.
+Current rates are in ``GET /v1/models`` and the `model marketplace <https://inferenceport.ai/marketplace.html>`__.
 
 Embeddings are billed per million input tokens, realtime conversations per million text/audio/image tokens, and realtime
 transcription per second of streamed audio; each model's rates are in ``GET /v1/embeddings/models`` and
 ``GET /v1/realtime/models`` (and in the ``/v1/models`` catalog).
 
-A minimum balance of 0.30 credits is required before text generation is allowed.
+A minimum balance, currently $0.50, is required before text generation is allowed.
 
 Rate limits
 -----------
@@ -709,7 +1004,7 @@ In addition to the common status codes, the P2G API returns:
 * ``402`` — Insufficient credits. The wallet balance is below the minimum
   required for the operation. Check ``/v1/me`` for your current balance and
   purchase more credits from the console.
-* ``402`` (text) — At least the minimum balance (typically 10 credits) is
+* ``402`` (text) — At least the minimum balance, currently $0.50, is
   required for text generation.
 * ``402`` (realtime) — A realtime session needs at least 0.25 credits to start; an open session closes with WebSocket code
   ``4402`` when the balance is used up (:doc:`realtime-api`).
@@ -719,7 +1014,6 @@ In addition to the common status codes, the P2G API returns:
 Decision models
 ---------------
 
-``POST /v1/systemone`` evaluates typed questions with configurable decision
-providers, including Microsoft Decision 1 on Foundry East US. Discover models at
-``GET /v1/decision/models`` or in the unified model list. See :doc:`decision-api`
-for request examples, provider setup, pricing, console and CLI support.
+``POST /v1/systemone`` answers typed questions with probabilities. Discover
+models at ``GET /v1/decision/models`` and see :doc:`decision-api` for request
+examples and limits.

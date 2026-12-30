@@ -1,0 +1,10 @@
+[theme]
+inherit = "basic"
+stylesheets = ["ipai.css"]
+pygments_style = { default = "github-dark" }
+
+[options]
+console_url = "https://console.inferenceport.ai"
+site_url = "https://inferenceport.ai"
+github_url = "https://github.com/sharktide/inferenceport-ai"
+status_url = "https://stats.uptimerobot.com/N1MpjMQC4U"
