@@ -557,9 +557,9 @@ Request body fields:
 * ``model`` — required string, such as ``tripoSR``, ``sf3d``, ``trellis2`` or
   ``asset-harvester``. ``GET /v1/3d/models`` lists every 3D model.
 * ``image_urls`` — array of URLs or base64 data URIs; required for image-only models.
-  The first element is used by single-image models. Seed3D and Meshy accept
+  The first element is used by single-image models. Seed3D, Meshy and Tripo accept
   multiple views. Image input is optional for supported text-to-3D requests.
-* ``prompt`` — text input for text-capable models, including Meshy and IP3D.
+* ``prompt`` — text input for text-capable models, including Meshy, Tripo and IP3D.
   Not used by TripoSR or Seed3D.
 * ``resolution`` - Resolution for generation with Trellis 2 - "low", "medium", or "high". Default is "low". (Optional, only applicable for Trellis 2 model.)
 
@@ -681,6 +681,57 @@ in area. Use ``n: 1`` and GLB output. Optional parameters include:
 * ``topology``, ``poly_count`` and ``decimation`` require ``remesh: true``;
   do not combine ``poly_count`` with ``decimation``.
 
+Tripo H3.5 and Tripo P2 (``tripo-h3.5``, ``tripo-p2``)
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+H3.5 is for detailed assets; P2 builds low-poly, game-ready meshes. Provide
+either a prompt (up to 1,024 characters) or one to four images of the same
+object, in the order front, left, back, right. Images must be PNG, JPEG or
+WebP, at most 20 MiB and at least 32 pixels on each side. Use ``n: 1`` and GLB
+output. Optional parameters for both models:
+
+* ``texture`` (default true), ``texture_quality`` (``fast``, ``standard``,
+  ``detailed``, ``extreme``) and ``pbr``.
+* ``face_count``: 1,000 to 2,000,000 on H3.5, 48 to 50,000 on P2.
+* ``negative_prompt`` (with a prompt only), ``seed``, ``auto_size`` and
+  ``orientation`` (``default``, ``align_image``).
+* ``texture_alignment`` (``original_image``, ``geometry``; image input only),
+  ``remove_lighting`` and ``image_auto_fix`` (exactly one image).
+
+H3.5 also accepts ``geometry_quality`` (``standard``, ``detailed``),
+``compress`` and ``generate_parts``, which returns an untextured model split
+into parts. P2's quad output is not available through this endpoint.
+
+.. list-table::
+   :widths: 50 25 25
+   :header-rows: 1
+
+   * - Texture
+     - H3.5
+     - P2
+   * - None (``texture: false``)
+     - $0.30
+     - $1.00
+   * - ``fast`` or ``standard`` (default)
+     - $0.40
+     - $1.10
+   * - ``detailed``
+     - $0.50
+     - $1.20
+   * - ``extreme``
+     - $0.60
+     - $1.30
+
+On H3.5, detailed geometry adds $0.15 and ``generate_parts`` adds $0.30.
+
+.. code-block:: json
+
+   {
+     "model": "tripo-h3.5",
+     "prompt": "A compact wooden desk lamp with a brass shade",
+     "texture_quality": "detailed"
+   }
+
 Reference preparation for sculptures and 3D printing
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
@@ -735,6 +786,14 @@ Reference preparation for sculptures and 3D printing
      - Trellis 2 High Res
      - $0.35
      - ``trellis2``
+   * - Tripo
+     - Tripo H3.5
+     - From $0.30
+     - ``tripo-h3.5``
+   * - Tripo
+     - Tripo P2
+     - From $1.00
+     - ``tripo-p2``
 
 .. note::
     When using Trellis 2, to set the resolution, pass the ``resolution`` parameter in the request body with one of the following values: "low", "medium", or "high". If not specified, the default resolution is "low".
