@@ -178,7 +178,7 @@ with a signed-in session:
 .. code-block:: bash
 
    curl -X PUT https://api.inferenceport.ai/v1/buckets/asset-storage \
-     -H "Authorization: Bearer YOUR_SESSION_TOKEN" \
+     -H "Authorization: Bearer $SESSION_TOKEN" \
      -H "Content-Type: application/json" \
      -d '{"policy": {"enabled": true, "bucket_id": "<bucket_id>"}}'
 
