@@ -1,5 +1,5 @@
-export type Role = "user" | "assistant" | "tool" | "system" | "image" | "video" | "audio";
-export type AssetRole = "image" | "video" | "audio";
+export type Role = "user" | "assistant" | "tool" | "system" | "image" | "video" | "audio" | "file";
+export type AssetRole = "image" | "video" | "audio" | "file";
 
 // OpenAI Chat Completions-style multimodal user content parts (vision input).
 // We keep this minimal and JSON-serializable because it's persisted in sessions

@@ -12,7 +12,9 @@
             "description": "Search query"
           }
         },
-        "required": ["query"]
+        "required": [
+          "query"
+        ]
       }
     }
   },
@@ -29,7 +31,9 @@
             "description": "Search query"
           }
         },
-        "required": ["query"]
+        "required": [
+          "query"
+        ]
       }
     }
   },
@@ -46,7 +50,9 @@
             "description": "The URL of the web page to read"
           }
         },
-        "required": ["url"]
+        "required": [
+          "url"
+        ]
       }
     }
   },
@@ -64,7 +70,11 @@
           },
           "mode": {
             "type": "string",
-            "enum": ["auto", "fantasy", "realistic"],
+            "enum": [
+              "auto",
+              "fantasy",
+              "realistic"
+            ],
             "description": "Image style mode. Default is auto."
           },
           "image_urls": {
@@ -76,7 +86,9 @@
             "description": "Optional conditioning image URLs. Only include if the user explicitly provided real URLs; never invent URLs."
           }
         },
-        "required": ["prompt"]
+        "required": [
+          "prompt"
+        ]
       }
     }
   },
@@ -93,7 +105,9 @@
             "description": "Describe the audio you want in great detail (10-30 words)"
           }
         },
-        "required": ["prompt"]
+        "required": [
+          "prompt"
+        ]
       }
     }
   },
@@ -111,12 +125,19 @@
           },
           "ratio": {
             "type": "string",
-            "enum": ["3:2", "2:3", "1:1"],
+            "enum": [
+              "3:2",
+              "2:3",
+              "1:1"
+            ],
             "description": "Aspect ratio for the output video. Default is 3:2."
           },
           "mode": {
             "type": "string",
-            "enum": ["normal", "fun"],
+            "enum": [
+              "normal",
+              "fun"
+            ],
             "description": "Generation style. Default is normal."
           },
           "duration": {
@@ -133,7 +154,182 @@
             "description": "Optional conditioning image URLs. Only include if the user explicitly provided real URLs; never invent URLs."
           }
         },
-        "required": ["prompt"]
+        "required": [
+          "prompt"
+        ]
+      }
+    }
+  },
+  {
+    "type": "function",
+    "function": {
+      "name": "generate_presentation",
+      "description": "Create an editable PowerPoint (.pptx) deck and deliver it in chat. Specify complete slides, varied layouts and native editable elements. Positions and dimensions in inches: 13.333 x 7.5 widescreen or 10 x 7.5 standard. Use text, shapes, tables, charts, and optional generated images (requires image generation enabled). Keep elements within the slide, avoid overlapping text, use readable type and appropriate contrast. Maximum 40 slides, 60 elements per slide, 6 generated images.",
+      "parameters": {
+        "type": "object",
+        "required": [
+          "title",
+          "slides"
+        ],
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "aspect_ratio": {
+            "type": "string",
+            "enum": [
+              "16:9",
+              "4:3"
+            ]
+          },
+          "foreground": {
+            "type": "string"
+          },
+          "background": {
+            "type": "string"
+          },
+          "accent": {
+            "type": "string"
+          },
+          "font": {
+            "type": "string"
+          },
+          "slides": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": [
+                "elements"
+              ],
+              "properties": {
+                "background": {
+                  "type": "string"
+                },
+                "notes": {
+                  "type": "string"
+                },
+                "elements": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "type",
+                      "x",
+                      "y",
+                      "w",
+                      "h"
+                    ],
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "enum": [
+                          "text",
+                          "shape",
+                          "table",
+                          "chart",
+                          "image"
+                        ]
+                      },
+                      "x": {
+                        "type": "number"
+                      },
+                      "y": {
+                        "type": "number"
+                      },
+                      "w": {
+                        "type": "number"
+                      },
+                      "h": {
+                        "type": "number"
+                      },
+                      "text": {
+                        "type": "string"
+                      },
+                      "font_size": {
+                        "type": "number"
+                      },
+                      "color": {
+                        "type": "string"
+                      },
+                      "bold": {
+                        "type": "boolean"
+                      },
+                      "align": {
+                        "type": "string",
+                        "enum": [
+                          "left",
+                          "center",
+                          "right"
+                        ]
+                      },
+                      "shape": {
+                        "type": "string",
+                        "enum": [
+                          "rect",
+                          "roundRect",
+                          "ellipse"
+                        ]
+                      },
+                      "fill": {
+                        "type": "string"
+                      },
+                      "stroke": {
+                        "type": "string"
+                      },
+                      "rows": {
+                        "type": "array",
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      "chart_type": {
+                        "type": "string",
+                        "enum": [
+                          "bar",
+                          "line",
+                          "pie"
+                        ]
+                      },
+                      "labels": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      },
+                      "series": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "required": [
+                            "name",
+                            "values"
+                          ],
+                          "properties": {
+                            "name": {
+                              "type": "string"
+                            },
+                            "values": {
+                              "type": "array",
+                              "items": {
+                                "type": "number"
+                              }
+                            }
+                          }
+                        }
+                      },
+                      "prompt": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
       }
     }
   }

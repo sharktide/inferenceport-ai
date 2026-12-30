@@ -8,6 +8,7 @@ export interface ToolSettings {
 	imageGen: boolean;
 	videoGen: boolean;
 	audioGen: boolean;
+	presentationGen: boolean;
 	searchEngines: string[]; // ["duckduckgo", "ollama"]
 	customToolIds: string[];
 }
@@ -19,6 +20,7 @@ const STORAGE_KEYS = {
 	IMAGE_GEN: "tools_image_gen",
 	VIDEO_GEN: "tools_video_gen",
 	AUDIO_GEN: "tools_audio_gen",
+	PRESENTATION_GEN: "tools_presentation_gen",
 	SEARCH_ENGINES: "tools_search_engines",
 	CUSTOM_TOOL_IDS: "tools_custom_tool_ids",
 	// Deprecated keys (for migration)
@@ -30,6 +32,7 @@ const DEFAULT_SETTINGS: ToolSettings = {
 	imageGen: true,
 	videoGen: true,
 	audioGen: true,
+	presentationGen: true,
 	searchEngines: ["duckduckgo"],
 	customToolIds: [],
 };
@@ -65,6 +68,7 @@ export function initializeSettings(): ToolSettings {
 			STORAGE_KEYS.AUDIO_GEN,
 			DEFAULT_SETTINGS.audioGen,
 		),
+		presentationGen: readBooleanSetting(STORAGE_KEYS.PRESENTATION_GEN, DEFAULT_SETTINGS.presentationGen),
 		searchEngines: parseSearchEngines(),
 		customToolIds: parseCustomToolIds(),
 	};
@@ -127,7 +131,7 @@ export function getSettings(): ToolSettings {
  * Update a single tool setting
  */
 export function setToolEnabled(
-	tool: "webSearch" | "imageGen" | "videoGen" | "audioGen",
+	tool: "webSearch" | "imageGen" | "videoGen" | "audioGen" | "presentationGen",
 	enabled: boolean,
 ): void {
 	const storageKeys: Record<string, string> = {
@@ -135,6 +139,7 @@ export function setToolEnabled(
 		imageGen: STORAGE_KEYS.IMAGE_GEN,
 		videoGen: STORAGE_KEYS.VIDEO_GEN,
 		audioGen: STORAGE_KEYS.AUDIO_GEN,
+		presentationGen: STORAGE_KEYS.PRESENTATION_GEN,
 	};
 
 	const storageKey = storageKeys[tool];
@@ -217,6 +222,11 @@ export function updateSettings(partial: Partial<ToolSettings>): void {
 			STORAGE_KEYS.AUDIO_GEN,
 			newSettings.audioGen ? "true" : "false",
 		);
+	}
+
+	if ("presentationGen" in partial) {
+		currentSettings.presentationGen = newSettings.presentationGen;
+		localStorage.setItem(STORAGE_KEYS.PRESENTATION_GEN, String(newSettings.presentationGen));
 	}
 
 	if ("searchEngines" in partial && partial.searchEngines) {
