@@ -1,7 +1,10 @@
-import pptxgen from "pptxgenjs";
+import pptxgenModule from "pptxgenjs";
 import { GenerateImage } from "./tools.js";
 
 export const PPTX_MIME = "application/vnd.openxmlformats-officedocument.presentationml.presentation";
+// The package ships CommonJS-style types for an ES module build, so TypeScript sees
+// the default import as the module object. At runtime it is the class itself.
+const pptxgen = pptxgenModule as unknown as typeof pptxgenModule.default;
 type Obj = Record<string, unknown>;
 function obj(v: unknown): Obj {
 	if (!v || typeof v !== "object" || Array.isArray(v)) throw new Error("Expected an object");
@@ -67,7 +70,7 @@ export async function generatePresentation(input: unknown, signal?: AbortSignal,
 					break;
 				case "table": {
 					const rows = list(e.rows, 20).map(row => list(row, 12).map(cell => str(cell, 250)));
-					if (rows.some(row => row.length !== rows[0].length)) throw new Error("Table rows must have equal lengths");
+					if (rows.some(row => row.length !== rows[0]!.length)) throw new Error("Table rows must have equal lengths");
 					slide.addTable(rows, { ...pos, fontFace: font, fontSize: Math.min(size, 24), color: ink, border: { type: "solid", pt: 0.5, color: "CBD5E1" }, margin: 0.05, autoPage: false, rowH: h / rows.length });
 					break;
 				}
