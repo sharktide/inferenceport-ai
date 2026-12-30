@@ -285,8 +285,9 @@ Endpoint: Get video content
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 Retrieves the generated video file. Instead of returning the video inline, this
-endpoint returns an **HTTP 303 See Other** redirect to the signed storage URL
-containing the MP4 file.
+endpoint returns an **HTTP 303 See Other** redirect to a temporary link to the
+MP4 file. The link is not signed: anyone who has it can open the video for 24
+hours. To get the link in the job status instead, see :doc:`media-links`.
 
 Path parameters:
 
@@ -312,6 +313,8 @@ Python example:
 
 .. code-block:: python
 
+   from urllib.parse import urljoin
+
    # The content endpoint returns a 303 redirect
    resp = httpx.get(
        f"https://api.inferenceport.ai/v1/videos/{video_id}/content",
@@ -320,9 +323,10 @@ Python example:
    )
 
    if resp.status_code == 303:
-       video_url = resp.headers["location"]
+       # Location may be relative to the API
+       video_url = urljoin("https://api.inferenceport.ai", resp.headers["location"])
        # Download the actual video
-       video_resp = httpx.get(video_url)
+       video_resp = httpx.get(video_url, follow_redirects=True)
        with open("output.mp4", "wb") as f:
            f.write(video_resp.content)
 
@@ -335,6 +339,7 @@ Here is a complete end-to-end example:
 
    import httpx
    import time
+   from urllib.parse import urljoin
 
    API_BASE = "https://api.inferenceport.ai"
    API_KEY = "ipa_live_YOUR_API_KEY"
@@ -381,8 +386,8 @@ Here is a complete end-to-end example:
        follow_redirects=False,
    )
    if resp.status_code == 303:
-       video_url = resp.headers["location"]
-       video_resp = httpx.get(video_url)
+       video_url = urljoin(API_BASE, resp.headers["location"])
+       video_resp = httpx.get(video_url, follow_redirects=True)
        with open("output.mp4", "wb") as f:
            f.write(video_resp.content)
        print(f"Saved video to output.mp4 ({len(video_resp.content)} bytes)")
