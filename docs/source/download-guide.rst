@@ -1,13 +1,16 @@
+.. meta::
+   :description: Choose the right InferencePort AI desktop build for Windows, macOS or Linux, including CUDA, ROCm and Jetson.
+
 Download Guide
 ==============
 
-If you are downloading from ``https://inference.js.org`` and see multiple
+If you are downloading from ``https://inferenceport.ai/install.html`` and see multiple
 files, use this page to pick the right one.
 
 Find releases
 -------------
 
-Open the releases page at https://inference.js.org/install.html
+Open the releases page at https://inferenceport.ai/install.html
 
 Pick by operating system
 ------------------------

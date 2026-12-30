@@ -1,3 +1,6 @@
+.. meta::
+   :description: Generate video with InferencePort asynchronous video jobs: create, poll and download.
+
 Async Video Generation API (OpenAI-Compatible)
 ===============================================
 
@@ -13,6 +16,9 @@ with three key routes:
 These endpoints are available on both the **Generation API** (``/gen/videos``)
 and the **P2G API** (``/v1/videos``). The P2G variant charges credits from your
 wallet; the Generation variant consumes from your plan's daily quotas.
+
+For signed callbacks on JSON P2G video job requests, see
+:doc:`media-webhooks`.
 
 Available on both tiers
 -----------------------
@@ -188,7 +194,7 @@ Endpoint: Poll video status
 ---------------------------
 
 ``GET /gen/videos/{video_id}`` / ``GET /v1/videos/{video_id}``
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 Retrieves the current status of a video generation job.
 
@@ -276,7 +282,7 @@ Endpoint: Get video content
 ---------------------------
 
 ``GET /gen/videos/{video_id}/content`` / ``GET /v1/videos/{video_id}/content``
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 Retrieves the generated video file. Instead of returning the video inline, this
 endpoint returns an **HTTP 303 See Other** redirect to the signed storage URL

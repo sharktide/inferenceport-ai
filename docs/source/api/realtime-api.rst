@@ -1,3 +1,6 @@
+.. meta::
+   :description: InferencePort Realtime API: live voice conversations and streaming transcription over the OpenAI Realtime protocol.
+
 Realtime API
 ============
 
@@ -27,7 +30,7 @@ Connect
    * - ``org``
      - Optional organization slug to bill, for clients that cannot set headers. The ``X-InferencePort-Org`` header works too.
 
-Authenticate with an ``Authorization: Bearer`` header (an API key such as ``ipa_live_...`` or a Supabase access token). Browsers
+Authenticate with an ``Authorization: Bearer`` header (an API key such as ``ipa_live_...`` or a session token). Browsers
 cannot set headers on a WebSocket, so they pass the key in a **subprotocol** instead, exactly like the OpenAI API:
 
 .. code-block:: javascript

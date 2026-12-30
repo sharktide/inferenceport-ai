@@ -1,9 +1,15 @@
-Overview
-========
+.. meta::
+   :description: The InferencePort AI desktop app for Windows, macOS and Linux: run local models, import GGUF files, host a server and use cloud features.
 
-InferencePort AI is a desktop app that helps you run and manage AI models on
-your own computer. You can install it from ``https://inference.js.org`` and
+Desktop app
+===========
+
+The InferencePort AI desktop app that helps you run and manage AI models on
+your own computer. You can install it from ``https://inferenceport.ai/install.html`` and
 use it without setting up a coding environment.
+
+The app is one part of the InferencePort platform. For the hosted API and
+cloud services, start with the :doc:`platform overview <get-started/platform>`.
 
 What the app does
 -----------------

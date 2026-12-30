@@ -1,3 +1,6 @@
+.. meta::
+   :description: InferencePort rewards: earn badges and discounts from your usage.
+
 Rewards System
 ==============
 
@@ -70,7 +73,8 @@ Rewards use model ID patterns:
 API Endpoints
 -------------
 
-All endpoints require ``Authorization: Bearer`` authentication.
+All endpoints require ``Authorization: Bearer`` authentication: a session token,
+or an API key with the :doc:`management scope <../get-started/authentication>`.
 
 ``GET /v1/rewards``
 ~~~~~~~~~~~~~~~~~~~
@@ -173,7 +177,7 @@ yet.
    {
      "success": true,
      "already_claimed": false,
-     "reward": { ... },
+     "reward": {},
      "active_discounts": {
        "gemini-2.5-flash-lite": 10
      }
