@@ -345,9 +345,9 @@ provider-specific generation parameter.
 
 .. code-block:: bash
 
-   curl https://api.inferenceport.ai/v1/images/generations \\
-     -H "Authorization: Bearer YOUR_API_KEY" \\
-     -H "Content-Type: application/json" \\
+   curl https://api.inferenceport.ai/v1/images/generations \
+     -H "Authorization: Bearer YOUR_API_KEY" \
+     -H "Content-Type: application/json" \
      -d '{"prompt":"A mountain lake", "asset_format":"avif"}'
 
 With conversion enabled, set ``response_format`` to ``url`` to return a
@@ -377,9 +377,9 @@ Both routes return ``{"format":"webp"}`` (or the currently selected format).
 
 .. code-block:: bash
 
-   curl -X PUT https://api.inferenceport.ai/v1/asset-conversion \\
-     -H "Authorization: Bearer YOUR_SESSION_TOKEN" \\
-     -H "Content-Type: application/json" \\
+   curl -X PUT https://api.inferenceport.ai/v1/asset-conversion \
+     -H "Authorization: Bearer YOUR_SESSION_TOKEN" \
+     -H "Content-Type: application/json" \
      -d '{"format":"webp"}'
 
 Synchronous video generation
