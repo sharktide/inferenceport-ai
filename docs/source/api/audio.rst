@@ -54,6 +54,9 @@ Text to speech
 ``input`` is required. Which other fields apply, such as voice, format or
 reference audio, depends on the model.
 
+To get a link instead of audio bytes, send ``"response_format": "url"``. See
+:doc:`media-links`.
+
 Transcription
 -------------
 

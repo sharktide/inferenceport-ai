@@ -277,6 +277,8 @@ Request fields:
   image-to-image conditioning.
 * ``asset_format`` — optional final static image output format (images only). See
   :ref:`automatic-asset-conversion`.
+* ``response_format`` — optional string. ``url`` returns links instead of
+  ``b64_json``. See :doc:`media-links`.
 
 Response:
 
@@ -425,7 +427,8 @@ Request fields:
 * ``duration`` — optional integer. Seconds, clamped to 1–10. Default 5.
 * ``image_urls`` — optional array of up to 2 URLs or base64 data URIs.
 
-Response is raw ``video/mp4`` bytes with credit charge headers:
+Response is raw ``video/mp4`` bytes with credit charge headers. With
+``"response_format": "url"`` it is JSON with a :doc:`link <media-links>`:
 
 .. list-table::
    :widths: 30 70
@@ -465,7 +468,8 @@ Request fields:
 * ``duration_seconds`` — optional integer. Clamped to 1–90. Default depends on
   server configuration (typically 10).
 
-Response is raw ``audio/mpeg`` bytes with credit charge headers:
+Response is raw ``audio/mpeg`` bytes with credit charge headers. With
+``"response_format": "url"`` it is JSON with a :doc:`link <media-links>`:
 
 .. list-table::
    :widths: 30 70
@@ -563,6 +567,8 @@ Request body fields:
   Required by IP3D. Not used by TripoSR or Seed3D.
 * ``resolution`` — optional quality tier. Trellis 2 takes ``low``, ``medium`` or
   ``high`` (default ``low``). For IP3D, see below.
+* ``response_format`` — optional. ``url`` returns file links instead of base64,
+  and works on the job request too. See :doc:`media-links`.
 
 Async response (HTTP 202):
 
@@ -972,6 +978,9 @@ running and HTTP 200 once it has completed or failed.
 
    curl https://api.inferenceport.ai/v1/3d/jobs/a3f1c2e4b5d6... \
      -H "Authorization: Bearer YOUR_TOKEN"
+
+Completed models arrive as base64 by default, which can be very large. Add
+``?response_format=url`` to get :doc:`links <media-links>` instead.
 
 Possible ``status`` values:
 

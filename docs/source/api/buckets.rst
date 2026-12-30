@@ -6,6 +6,7 @@ InferencePort Buckets
 
 Buckets provides private and public object storage for model weights, datasets, checkpoints
 and generated artifacts using your existing account or organization workspace.
+To save generated media here automatically, see :ref:`asset storage <asset-storage>`.
 Endpoints and ownership
 -----------------------
 

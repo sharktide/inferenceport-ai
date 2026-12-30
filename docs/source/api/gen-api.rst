@@ -247,8 +247,8 @@ Request fields:
   image-to-image conditioning. When provided, the server uses a different
   underlying model (``klein``).
 * ``response_format`` — optional string. ``b64_json`` (default) returns
-  base64-encoded JPEG data. ``url`` re-serves the image through the
-  ``/asset-cdn/assets/{image_id}`` endpoint.
+  base64-encoded JPEG data. ``url`` returns a temporary link. Other media
+  routes accept ``url`` too. See :doc:`media-links`.
 
 Response:
 
