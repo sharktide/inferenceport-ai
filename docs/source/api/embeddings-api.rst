@@ -1,3 +1,6 @@
+.. meta::
+   :description: OpenAI-compatible text embeddings on InferencePort, billed per input token.
+
 Embeddings API
 ==============
 

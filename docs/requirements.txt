@@ -1,2 +1,1 @@
-shibuya
-sphinx
+sphinx>=9,<10

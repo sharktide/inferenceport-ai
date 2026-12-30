@@ -1,10 +1,13 @@
+.. meta::
+   :description: Fix common InferencePort AI desktop app problems: install, model loading, streaming, sign-in and sync.
+
 Troubleshooting
 ===============
 
 App will not install or open
 ----------------------------
 
-* Re-download the installer from ``https://inference.js.org``.
+* Re-download the installer from ``https://inferenceport.ai/install.html``.
 * Confirm you picked the correct OS and architecture build.
 * On macOS, if blocked by security settings, open from System Settings after
   first attempt.

@@ -1,3 +1,6 @@
+.. meta::
+   :description: ipx, the InferencePort command line: chat, generate media, call the API, manage organizations, deploy models and run AI Shield.
+
 ipx Command Line
 ================
 

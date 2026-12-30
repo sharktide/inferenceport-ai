@@ -21,11 +21,11 @@
   "license": "Apache 2.0",
   "description": "AI, anywhere",
   "dependencies": {
-    "@gradio/client": "^2.8.0",
+    "@gradio/client": "^2.9.0",
     "@supabase/supabase-js": "^2.119.1",
     "fix-path": "^5.0.0",
     "html-to-text": "^10.0.1",
-    "openai": "^7.47.0",
+    "openai": "^7.69.0",
     "systeminformation": "^5.33.23",
     "ws": "^8.23.1"
   },
@@ -33,7 +33,7 @@
     "@napi-rs/cli": "^3.10.12",
     "@types/dompurify": "^3.2.0",
     "@types/html-to-text": "^9.0.4",
-    "@types/node": "^26.6.6",
+    "@types/node": "^26.6.11",
     "@types/sanitize-html": "^2.16.2",
     "@types/tar": "^7.0.87",
     "@types/ws": "^8.18.2",
