@@ -681,8 +681,8 @@ in area. Use ``n: 1`` and GLB output. Optional parameters include:
 * ``topology``, ``poly_count`` and ``decimation`` require ``remesh: true``;
   do not combine ``poly_count`` with ``decimation``.
 
-Tripo H3.5 and Tripo P2 (``tripo-h3.5``, ``tripo-p2``)
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Tripo (``tripo-h3.5``, ``tripo-p2``, ``tripo-v3.1``)
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 H3.5 is for detailed assets; P2 builds low-poly, game-ready meshes. Provide
 either a prompt (up to 1,024 characters) or one to four images of the same
@@ -723,6 +723,34 @@ into parts. P2's quad output is not available through this endpoint.
      - $1.30
 
 On H3.5, detailed geometry adds $0.15 and ``generate_parts`` adds $0.30.
+
+Tripo 3D v3.1 (``tripo-v3.1``) takes the same prompt or images, with these
+differences: prompts need at least 2 characters, images at least 128 pixels on
+each side, ``texture_quality`` is ``standard`` or ``detailed``, ``face_count``
+is 500 to 20,000, and ``remove_lighting`` and ``compress`` are not available.
+It also accepts ``geometry_quality``, ``generate_parts`` and
+``smart_low_poly``. Its GLB files use meshopt compression by default, so your
+viewer needs a meshopt decoder.
+
+.. list-table::
+   :widths: 50 25 25
+   :header-rows: 1
+
+   * - v3.1 texture
+     - From a prompt
+     - From images
+   * - None (``texture: false``)
+     - $0.10
+     - $0.20
+   * - ``standard`` (default)
+     - $0.20
+     - $0.30
+   * - ``detailed``
+     - $0.30
+     - $0.40
+
+On v3.1, detailed geometry adds $0.20, ``smart_low_poly`` $0.10 and
+``generate_parts`` $0.20.
 
 .. code-block:: json
 
@@ -794,6 +822,10 @@ Reference preparation for sculptures and 3D printing
      - Tripo P2
      - From $1.00
      - ``tripo-p2``
+   * - Tripo
+     - Tripo 3D v3.1
+     - From $0.10
+     - ``tripo-v3.1``
 
 .. note::
     When using Trellis 2, to set the resolution, pass the ``resolution`` parameter in the request body with one of the following values: "low", "medium", or "high". If not specified, the default resolution is "low".
