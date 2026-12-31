@@ -327,15 +327,6 @@ A ``HEAD /gen/video`` request returns parameter documentation in response
 headers (``Y-prompt``, ``Y-ratio``, ``Y-mode``, ``Y-duration``,
 ``Y-image_urls``, ``Y-response_format``, ``Y-model``).
 
-Airforce video
-~~~~~~~~~~~~~~
-
-``POST /gen/video/airforce`` and ``GET /gen/video/airforce/{prompt}``
-
-Alternate Airforce-backed video endpoint using the ``grok-imagine-video``
-model. Same prompt, ratio, mode, and image_urls parameters. Returns raw
-``video/mp4`` bytes.
-
 Audio generation
 ----------------
 
