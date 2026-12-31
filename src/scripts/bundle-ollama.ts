@@ -6,6 +6,8 @@ import { fileURLToPath } from "url";
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 const vendorRoot = resolve(__dirname, "../vendor/electron-ollama");
+// Ollama stopped publishing the JetPack 5 libraries after this release.
+const LAST_JETPACK5_RELEASE = "v0.40.17";
 const ALLOWED_VARIANTS = new Set([
     "cuda",
     "rocm",
@@ -160,7 +162,13 @@ async function bundleOllama() {
     const envVariant = sanitizeVariant(process.env.OLLAMA_ACCELERATION);
 
     const platformConfig = envVariant ? { os, arch, variant: envVariant } : { os, arch };
-    const metadata = await eo.getMetadata("latest", platformConfig);
+    // The base package and the JetPack libraries have to come from the same release,
+    // so the version resolved here is the one used for both downloads below.
+    const metadata = await eo.getMetadata("latest", platformConfig).catch((error) => {
+        if (envVariant !== "jetpack5") throw error;
+        console.warn(`Latest Ollama has no JetPack 5 build, using ${LAST_JETPACK5_RELEASE}`);
+        return eo.getMetadata(LAST_JETPACK5_RELEASE, platformConfig);
+    });
 
     if (envVariant === "rocm" || (envVariant?.includes("jetpack"))) {
         const baseConfig = { os, arch };
