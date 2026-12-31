@@ -142,7 +142,7 @@ export class ElectronOllama {
 
 		if (!asset) {
 			throw new Error(
-				`${os}-${architecture} is not supported by Ollama ${releaseData.tag_name}`,
+				`Ollama ${releaseData.tag_name} has no ${assetName} for ${os}-${architecture}`,
 			);
 		}
 
