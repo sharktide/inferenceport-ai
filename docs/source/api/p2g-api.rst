@@ -601,14 +601,22 @@ Sync response (HTTP 200, ``?sync=true`` only):
 IP3D v1.0 (``ip3d-v1.0``, ``ip3d-v1.0-pro``)
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-IP3D is InferencePort's own text-to-3D pipeline. It plans the object from your
-prompt, renders a reference image, reviews and corrects that image, then
-builds a textured GLB from it.
+IP3D is InferencePort's own 3D generation system. Give it a few words, plus
+reference images if you have them, and get back a textured GLB. It plans each
+object and checks its own design against your request before building it in 3D:
 
-* ``ip3d-v1.0`` (alias ``ip3d``) builds the model from one view.
-* ``ip3d-v1.0-pro`` (alias ``ip3d-pro``) adds back, left and right views, drops
-  any that do not match the front, and builds the model from the rest. The job
-  fails if the front image does not pass review.
+* It fills in what you leave out, such as shape, materials and color, and keeps
+  the details you give.
+* It scores its own design, and tries again with a correction when the design
+  falls short.
+
+The two models differ in how far that check goes:
+
+* ``ip3d-v1.0`` (alias ``ip3d``) designs one angle and builds from its best
+  attempt.
+* ``ip3d-v1.0-pro`` (alias ``ip3d-pro``) also designs the back, left and right,
+  and drops any angle that does not match the front. If the front design does
+  not pass the check, the job fails and is refunded.
 
 Request fields:
 
