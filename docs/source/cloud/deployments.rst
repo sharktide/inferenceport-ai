@@ -37,7 +37,8 @@ Deploy and call it
      -d '{"model_id": "hf/Author/ModelName"}'
 
 Use the ``display_model_id`` from the deployment as ``model`` in
-``POST /v1/chat/completions``.
+``POST /v1/chat/completions``. An ``hf/`` model with no active deployment returns
+``404``.
 
 Manage deployments
 ------------------

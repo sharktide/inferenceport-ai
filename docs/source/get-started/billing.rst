@@ -33,6 +33,9 @@ Pay-to-Go credits
 * Each request is charged by what it used: tokens, images, seconds, requests
   or models, at the model's rate. The catalog at ``GET /v1/models`` and the
   `model marketplace <https://inferenceport.ai/marketplace.html>`__ list rates.
+* :doc:`IPAI-3 <../cloud/ipai-3>` and LTRA2 Research (``ltra-2-research``)
+  bill their listed token rates on internal work and tool rounds too, with no
+  per-request cap. See :ref:`IPAI-3 billing <ipai-3-billing>`.
 * Text requests are refused with HTTP ``402`` when the balance is under the
   minimum, currently $0.50.
 * Charges smaller than 0.0001 credits accumulate per personal wallet and are
