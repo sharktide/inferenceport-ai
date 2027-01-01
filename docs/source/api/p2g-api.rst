@@ -804,7 +804,7 @@ Pricing is $0.80 for the untextured mesh, plus these add-ons:
 A default textured request therefore costs $1.20.
 
 Tripo (``tripo-h3.5``, ``tripo-p2``, ``tripo-v3.1``)
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
 H3.5 is for detailed assets; P2 builds low-poly, game-ready meshes. Provide
 either a prompt (up to 1,024 characters) or one to four images of the same
