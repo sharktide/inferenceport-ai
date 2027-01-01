@@ -77,6 +77,7 @@ Shared behavior
 ---------------
 
 * :doc:`Authentication <../get-started/authentication>`
+* :doc:`OAuth applications and delegated spending <oauth-apps>`
 * :doc:`Billing and rate limits <../get-started/billing>`
 * :doc:`Errors and retries <../get-started/errors>`
 * :doc:`Signed media webhooks <media-webhooks>`
@@ -86,6 +87,7 @@ Shared behavior
    :hidden:
 
    models
+   OAuth applications <oauth-apps>
    Pay-to-Go API <p2g-api>
    Responses and Messages <text-protocols>
    Audio <audio>
