@@ -3,7 +3,7 @@ import { is52458 } from "../utils.js";
 import crypto from "crypto";
 import { defaultSecure52458Fetch } from "./proxy52458Client.js";
 type ParsedModelfile = {
-	from?: string;
+	from?: string | undefined;
 	system: string;
 	template: string;
 	license: string[];
@@ -20,91 +20,83 @@ function stripWrappingQuotes(value: string): string {
 	return value;
 }
 
+const MODELFILE_DIRECTIVE =
+	/^\s*(FROM|SYSTEM|TEMPLATE|LICENSE|PARAMETER|MESSAGE|ADAPTER|RENDERER|PARSER|REQUIRES|DRAFT|CAPABILITY)(?:\s+(.*))?$/i;
+
 function parseModelfileContent(content: string): ParsedModelfile {
 	const lines = content.split(/\r?\n/);
+	const parsed: ParsedModelfile = {
+		system: "",
+		template: "",
+		license: [],
+		parameters: {},
+		messages: [],
+	};
+	// SYSTEM and TEMPLATE text without quotes may continue on the next lines.
+	let open: "system" | "template" | null = null;
 
-	let from: string | undefined;
-	let system = "";
-	let template = "";
-	let license: string[] = [];
-	let parameters: Record<string, any> = {};
-	let messages: Array<{ role: string; content: string }> = [];
-
-	let currentBlock: "system" | "template" | null = null;
-
-	for (const rawLine of lines) {
-		const line = rawLine.trim();
-		if (!line || line.startsWith("#")) continue;
-
-		if (/^SYSTEM\b/i.test(line)) {
-			currentBlock = "system";
-			system += rawLine.replace(/^SYSTEM\s*/i, "") + "\n";
+	for (let i = 0; i < lines.length; i++) {
+		const line = lines[i]!;
+		const match = MODELFILE_DIRECTIVE.exec(line);
+		if (!match) {
+			if (open && !line.trim().startsWith("#")) parsed[open] += "\n" + line;
 			continue;
 		}
+		open = null;
+		const directive = match[1]!.toUpperCase();
+		let rest = match[2] ?? "";
+		// The text may also start on the line below its directive.
+		if (!rest.trim() && lines[i + 1]?.trim().startsWith('"""')) rest = lines[++i]!;
+		let value = rest.trim();
 
-		if (/^TEMPLATE\b/i.test(line)) {
-			currentBlock = "template";
-			template += rawLine.replace(/^TEMPLATE\s*/i, "") + "\n";
-			continue;
+		// """ text may span lines and hold anything, including lines that look like directives.
+		const quote = value.indexOf('"""');
+		if (quote !== -1) {
+			const head = value.slice(0, quote);
+			let text = rest.slice(rest.indexOf('"""') + 3);
+			while (!text.includes('"""')) {
+				if (++i >= lines.length) {
+					throw new Error('The Modelfile has a """ that is never closed');
+				}
+				text += "\n" + lines[i];
+			}
+			value = head + text.slice(0, text.lastIndexOf('"""'));
+		} else if (directive !== "PARAMETER" && directive !== "MESSAGE") {
+			value = stripWrappingQuotes(value);
+			if (directive === "SYSTEM") open = "system";
+			if (directive === "TEMPLATE") open = "template";
 		}
 
-		if (/^FROM\b/i.test(line)) {
-			const parsedFrom = line.replace(/^FROM\s+/i, "").trim();
-			from = stripWrappingQuotes(parsedFrom);
-			currentBlock = null;
-			continue;
-		}
-
-		if (/^LICENSE\b/i.test(line)) {
-			const l = line.replace(/^LICENSE\s+/i, "").trim();
-			if (l) license.push(l);
-			currentBlock = null;
-			continue;
-		}
-
-		if (/^PARAMETER\b/i.test(line)) {
-			const rest = line.replace(/^PARAMETER\s+/i, "");
-			const [key, ...valueParts] = rest.split(" ");
-			const value = valueParts.join(" ").trim();
-
-			if (!key) continue;
-
-			const parsed =
-				!isNaN(Number(value)) && value !== "" ? Number(value) : value;
-
-			parameters[key] = parsed;
-			currentBlock = null;
-			continue;
-		}
-
-		if (/^MESSAGE\b/i.test(line)) {
-			const rest = line.replace(/^MESSAGE\s+/i, "");
-			const firstSpace = rest.indexOf(" ");
-			if (firstSpace === -1) continue;
-
-			const role = rest.substring(0, firstSpace).trim();
-			const content = rest.substring(firstSpace + 1).trim();
-
-			messages.push({ role, content });
-			currentBlock = null;
-			continue;
-		}
-
-		if (currentBlock === "system") {
-			system += rawLine + "\n";
-		} else if (currentBlock === "template") {
-			template += rawLine + "\n";
+		if (directive === "FROM") {
+			if (value) parsed.from = value;
+		} else if (directive === "SYSTEM") {
+			parsed.system = value;
+		} else if (directive === "TEMPLATE") {
+			parsed.template = value;
+		} else if (directive === "LICENSE") {
+			if (value) parsed.license.push(value);
+		} else if (directive === "MESSAGE") {
+			const [, role, text] = /^(\S+)\s+([\s\S]*)$/.exec(value) ?? [];
+			if (role && text) {
+				parsed.messages.push({ role, content: stripWrappingQuotes(text) });
+			}
+		} else if (directive === "PARAMETER") {
+			const [, key, raw] = /^(\S+)\s+([\s\S]*)$/.exec(value) ?? [];
+			if (!key || !raw) continue;
+			if (key === "stop") {
+				// The one parameter that may be repeated. Ollama expects a list.
+				(parsed.parameters.stop ??= []).push(stripWrappingQuotes(raw));
+			} else if (raw === "true" || raw === "false") {
+				parsed.parameters[key] = raw === "true";
+			} else {
+				parsed.parameters[key] = isNaN(Number(raw)) ? stripWrappingQuotes(raw) : Number(raw);
+			}
 		}
 	}
 
-	return {
-		system: system.trim(),
-		template: template.trim(),
-		license,
-		parameters,
-		messages,
-		...(from !== undefined ? { from } : {}),
-	};
+	parsed.system = parsed.system.trim();
+	parsed.template = parsed.template.trim();
+	return parsed;
 }
 
 function buildModelName(fileName: string, extensionPattern: RegExp): string {
