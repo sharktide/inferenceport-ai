@@ -25,6 +25,50 @@ Per-type listings are at ``/v1/text/models``, ``/v1/images/models``,
 ``/v1/embeddings/models``, ``/v1/decision/models`` and
 ``/v1/realtime/models``.
 
+.. _model-data-policy:
+
+Data handling and location
+--------------------------
+
+Entries in the ``/v1`` model lists say what happens to your prompts and outputs,
+and where the model runs:
+
+.. code-block:: json
+
+   {
+     "data_policy": {
+       "training": false,
+       "content_access": "abuse_monitoring_only",
+       "zero_data_retention": false
+     },
+     "deployment_region": "global"
+   }
+
+.. list-table::
+   :widths: 34 66
+   :header-rows: 1
+
+   * - Field
+     - Meaning
+   * - ``data_policy.training``
+     - Whether prompts and outputs may be used to train models. ``null`` means
+       we have not confirmed it.
+   * - ``data_policy.content_access``
+     - ``abuse_monitoring_only``: stored content is only used for abuse
+       monitoring. ``provider``: the provider may also keep and use it for its
+       own purposes. ``null``: not confirmed.
+   * - ``data_policy.zero_data_retention``
+     - ``true`` (Full ZDR): prompts and outputs are not stored after a live
+       request. Batches and files you save are stored.
+   * - ``datacenters``
+     - Countries the model is known to run in, such as
+       ``[{"country_code": "US"}]``.
+   * - ``deployment_region``
+     - ``global``, sent instead of ``datacenters`` when no country is confirmed.
+
+One value covers all of a model's routes. An agent shows its backing model's
+policy, and never Full ZDR.
+
 Kinds of model ID
 -----------------
 

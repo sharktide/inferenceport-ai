@@ -63,7 +63,8 @@ Request fields
    * - Field
      - Meaning
    * - ``model_id``
-     - Public Hugging Face repository, ``owner/name``. Required.
+     - Public Hugging Face repository, ``owner/name``, or its model page
+       address (``https://huggingface.co/owner/name``). Required.
    * - ``runtime``
      - ``auto`` (default) or a runtime name from
        ``GET /v1/sparkboxes/capabilities``.

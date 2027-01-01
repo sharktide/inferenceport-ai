@@ -524,6 +524,18 @@ fails.
    as before. It is not recommended for production use because 3D generation can
    take several minutes and may cause HTTP timeouts on slow connections.
 
+Queueing and wait times
+~~~~~~~~~~~~~~~~~~~~~~~
+
+GPU capacity is shared, so a job can wait in a queue before it starts. Poll the
+job you have instead of submitting it again, because each submission is charged.
+Some models can wait up to 25 minutes, queueing included, before the job fails
+and is refunded.
+
+With ``?sync=true``, IP3D and some other models can answer ``202`` with a
+``job_id`` and ``poll_url`` when the job outlasts the request. The job is still
+running, so poll it.
+
 ``POST /v1/3d/generations``
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
@@ -601,14 +613,20 @@ Sync response (HTTP 200, ``?sync=true`` only):
 IP3D v1.0 (``ip3d-v1.0``, ``ip3d-v1.0-pro``)
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-IP3D is InferencePort's own text-to-3D pipeline. It plans the object from your
-prompt, renders a reference image, reviews and corrects that image, then
-builds a textured GLB from it.
+IP3D is InferencePort's own 3D generation system. Give it a few words, plus
+reference images if you have them, and get back a textured GLB. It plans each
+object and checks its own design against your request before building it in 3D:
 
-* ``ip3d-v1.0`` (alias ``ip3d``) builds the model from one view.
-* ``ip3d-v1.0-pro`` (alias ``ip3d-pro``) adds back, left and right views, drops
-  any that do not match the front, and builds the model from the rest. The job
-  fails if the front image does not pass review.
+* It fills in what you leave out, such as shape, materials and color, and keeps
+  the details you give.
+* It scores its own design, and tries again with a correction when the design
+  falls short.
+
+The two models differ in how many angles they design:
+
+* ``ip3d-v1.0`` (alias ``ip3d``) designs one angle and builds from it.
+* ``ip3d-v1.0-pro`` (alias ``ip3d-pro``) also designs the back, left and right,
+  drops any angle that does not match the front, and builds from the rest.
 
 Request fields:
 
@@ -643,7 +661,14 @@ Request fields:
 
 Each reference image adds $0.03 on either model.
 
-A Pro job that is still generating after 13.5 minutes fails and is refunded.
+IP3D returns its best attempt. If the design still falls short after the
+correction, it is built and charged as usual, and ``pipeline`` records its review
+score. When a step is busy or fails, IP3D retries or takes another route where it
+can, in the same job and at the same price.
+
+A job can still fail, for example when the content is refused or no image or
+model can be built, and a failed job is refunded. A Pro job that is still
+generating after 13.5 minutes fails and is refunded.
 
 .. code-block:: json
 
@@ -1151,7 +1176,8 @@ In addition to the common status codes, the P2G API returns:
 * ``402`` (realtime) — A realtime session needs at least 0.25 credits to start; an open session closes with WebSocket code
   ``4402`` when the balance is used up (:doc:`realtime-api`).
 * ``404`` — Job not found (``GET /v1/3d/jobs/{job_id}``), or unknown embedding / realtime model.
-* ``504`` — Sync 3D request timed out. Use async mode instead.
+* ``504`` — Sync 3D request timed out. Use async mode instead. Some models,
+  IP3D included, answer ``202`` with a ``poll_url`` instead.
 
 Decision models
 ---------------

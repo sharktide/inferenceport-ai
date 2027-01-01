@@ -52,6 +52,20 @@ Change the model ID to change profiles; nothing else in your code changes.
 IPAI-3 also works with the :doc:`Responses and Messages protocols
 <../api/text-protocols>`.
 
+.. _ipai-3-billing:
+
+Billing
+-------
+
+IPAI-3 is billed per token at each model's listed input and output rates. The
+counts cover every successful model call made for your request, including
+internal work and tool rounds, so you can be billed for more tokens than your
+prompt and the reply contain.
+
+There is no per-request cap. Credits are held while a request runs, and the final
+charge can be higher than that hold. ``usage.payg_credits_charged`` in the
+response is what the request cost.
+
 What to expect
 --------------
 
