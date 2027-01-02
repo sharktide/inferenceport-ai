@@ -69,6 +69,14 @@ and where the model runs:
 One value covers all of a model's routes. An agent shows its backing model's
 policy, and never Full ZDR.
 
+Removed models
+--------------
+
+InferencePort removed ``muse-spark-1.3-contributor``
+(``meta/muse-spark-1.3-contributor``) because its provider could use prompts and
+outputs for training. A request that names it returns HTTP 410. Use
+``muse-spark-1.3`` instead, which has its own price: check ``/v1/models``.
+
 Kinds of model ID
 -----------------
 
