@@ -833,13 +833,16 @@ Tripo (``tripo-h3.5``, ``tripo-p2``, ``tripo-v3.1``)
 
 H3.5 is for detailed assets; P2 builds low-poly, game-ready meshes. Provide
 either a prompt (up to 1,024 characters) or one to four images of the same
-object, in the order front, left, back, right. Images must be PNG, JPEG or
+object, in the order front, left, back, right (see :ref:`tripo-views`). Images
+must be PNG, JPEG or
 WebP, at most 20 MiB and at least 32 pixels on each side. Use ``n: 1`` and GLB
 output. Optional parameters for both models:
 
 * ``texture`` (default true), ``texture_quality`` (``fast``, ``standard``,
   ``detailed``, ``extreme``) and ``pbr``.
-* ``face_count``: 1,000 to 2,000,000 on H3.5, 48 to 50,000 on P2.
+* ``face_count``: 48 to 50,000 on P2. On H3.5, 1,000 to 2,000,000, or up to
+  5,000,000 with ``geometry_quality: "detailed"``. Without it, detailed geometry
+  can return almost 5 million faces.
 * ``negative_prompt`` (with a prompt only), ``seed``, ``auto_size`` and
   ``orientation`` (``default``, ``align_image``).
 * ``texture_alignment`` (``original_image``, ``geometry``; image input only),
@@ -898,6 +901,26 @@ viewer needs a meshopt decoder.
 
 On v3.1, detailed geometry adds $0.20, ``smart_low_poly`` $0.10 and
 ``generate_parts`` $0.20.
+
+.. _tripo-views:
+
+Tripo view order and orientation
+""""""""""""""""""""""""""""""""""
+
+In the ``left`` view, the subject faces the **left** edge of the image; in the
+``right`` view, the right edge. **This is the opposite of Seed3D**, so swap the
+two side images if you reuse a Seed3D set. See the upstream
+`H3.5 guide <https://runware.ai/docs/models/tripo-v3-5/guides/generating-3d>`__.
+
+``image_roles`` is optional: an array parallel to ``image_urls`` naming each
+view (``front``, ``left``, ``back``, ``right``), so you can list them in any
+order. A view cannot be skipped, because Tripo reads them by position: two
+images are ``front`` and ``left``, and three are ``front``, ``left`` and
+``back``. Any other set returns HTTP 400 before you are charged.
+
+With ``orientation`` left at ``default``, a Tripo model faces **+X** in the GLB.
+Other models may face a different axis, so rotate it if you place their outputs
+side by side.
 
 .. code-block:: json
 
@@ -1018,7 +1041,7 @@ Possible ``status`` values:
    * - ``pending``
      - Job queued, not yet started.
    * - ``processing``
-     - Generation is underway.
+     - Generation is underway. See :ref:`progress fields <3d-progress>`.
    * - ``completed``
      - Generation finished. ``data`` field contains the model output.
    * - ``failed``
@@ -1037,6 +1060,17 @@ Response while pending or processing (HTTP 202):
      "completed_at": null,
      "usage": { "payg_credits_charged": 0.07, "model_count": 1 } // Price varies by model and resolution
    }
+
+.. _3d-progress:
+
+A pending or processing response can also carry:
+
+* ``updated_at`` — Unix time when the model last confirmed it was still working.
+  Not every model reports it.
+* ``progress`` — percentage from 0 to 100, only when the model provides one.
+
+There is no estimated time. An ``updated_at`` that keeps advancing means the job
+is slow, not stuck.
 
 Response on completion (HTTP 200):
 
@@ -1082,14 +1116,24 @@ refund, and ``usage.payg_credits_net_charged`` is the net amount.
 On failure, ``refunded`` is true only when a refund has been recorded; null
 means the refund outcome is not yet known (including older job snapshots).
 Check the ledger if the outcome is unknown. Error codes are safe categories:
-``invalid_image``, ``invalid_request``, ``moderation``, ``timeout``,
-``provider_unavailable`` and ``provider_error``. Interrupted jobs may also
-report a billing reconciliation outcome. Provider payloads, signed URLs and
-credentials are never returned as error text.
+``output_too_large``, ``invalid_image``, ``invalid_request``, ``moderation``,
+``timeout``, ``provider_unavailable`` and ``provider_error``. Interrupted jobs
+may also report a billing reconciliation outcome. Provider payloads, signed URLs
+and credentials are never returned as error text.
+
+``output_too_large`` means the model was generated but its file is over
+**256 MiB**, so it was not delivered. Lower ``face_count`` or the quality
+setting, because the same request is likely to fail again.
 
 **Recommended polling interval**: 4–10 seconds. Most jobs complete within
 1–5 minutes depending on model and server load. Some models and high quality
 tiers can take longer.
+
+**How long jobs are kept**: a finished job, completed or failed, can be read for
+one hour (five minutes for ``sam-3d-objects``). After that the request returns
+``404``, so download the file within the hour. You can also read the job with
+``?response_format=url`` and keep the :doc:`links <media-links>`, which last
+longer, or turn on :ref:`asset storage <asset-storage>` for files up to 64 MiB.
 
 **Full async workflow example** (Python):
 

@@ -156,8 +156,9 @@ temporary link:
    open the file until it expires. Share them only with people who may see the
    output, and keep them out of public logs.
 
-Download files you want to keep before the link expires. A 3D job can be
-forgotten before its files expire, so save the links when you first read them.
+Download files you want to keep before the link expires. A finished 3D job is
+forgotten after one hour, before its files expire, so save the links when you
+first read them.
 
 If a link can't be made, a synchronous request returns the bytes as usual, so a
 paid result isn't lost. A 3D job status request returns ``503``; try it again.
